@@ -111,7 +111,8 @@ for (const slug of ["mentions-legales", "cgu", "confidentialite"]) {
 }
 
 // ── Référencement : robots.txt et sitemap.xml ──
-const baseUrl = (req) => process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get("host")}`;
+// Domaine public : CANONICAL_HOST (move.immo) en priorité, pour que le sitemap ne liste jamais l'adresse onrender.com.
+const baseUrl = (req) => (process.env.CANONICAL_HOST ? `https://${process.env.CANONICAL_HOST}` : (process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get("host")}`));
 
 router.get("/robots.txt", (req, res) => {
   res.type("text/plain").send([
