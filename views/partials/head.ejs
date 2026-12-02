@@ -5,7 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= typeof title !== "undefined" && title ? title + " | MOVE" : t("site.tagline") %></title>
   <meta name="description" content="<%= typeof metaDescription !== "undefined" && metaDescription ? metaDescription : t("site.metaDescription") %>">
+  <link rel="canonical" href="<%= canonicalUrl %>">
+  <meta property="og:site_name" content="MOVE by France Room">
+  <meta property="og:title" content="<%= typeof title !== "undefined" && title ? title + " | MOVE" : t("site.tagline") %>">
+  <meta property="og:description" content="<%= typeof metaDescription !== "undefined" && metaDescription ? metaDescription : t("site.metaDescription") %>">
+  <meta property="og:url" content="<%= canonicalUrl %>">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="<%= locale === "en" ? "en_GB" : "fr_FR" %>">
   <link rel="stylesheet" href="/css/move.css">
+  <% if (gtmId) { %><meta name="gtm-id" content="<%= gtmId %>"><script src="/js/consent.js" defer></script><% } %>
 </head>
 <body>
 <header class="topbar">
@@ -14,6 +22,8 @@
     <a href="/logements"><%= t("nav.search") %></a>
     <a href="/confier-mon-bien"><%= t("nav.owners") %></a>
     <a href="/a-propos"><%= t("nav.about") %></a>
+    <a href="/faq"><%= t("nav.faq") %></a>
+    <a href="/contact"><%= t("nav.contact") %></a>
     <% if (user) { %>
       <a href="/compte"><%= user.first_name || user.email %></a>
     <% } else { %>

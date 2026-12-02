@@ -122,8 +122,16 @@ router.post("/demandes/:id/decision", G, async (req, res, next) => {
 router.get("/proprietaires", requireAdmin, async (req, res, next) => {
   try {
     const leads = await q("SELECT * FROM owner_leads ORDER BY created_at DESC");
-    res.render("pages/admin/leads", { title: "Candidatures propriétaires", leads });
+    res.render("pages/admin/leads", { title: "Candidatures & contacts", leads });
   } catch (e) { next(e); }
+});
+
+// ── Import ponctuel des biens de properties.france-room.fr (admin uniquement) ──
+const importer = require("../lib/importProperties");
+router.get("/import-properties", requireAdmin, (req, res) => res.json(importer.state));
+router.post("/import-properties", requireAdmin, (req, res) => {
+  const started = importer.start();
+  res.json({ started, state: importer.state });
 });
 
 router.post("/traduire", G, express.json(), async (req, res) => {

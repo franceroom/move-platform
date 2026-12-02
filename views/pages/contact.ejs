@@ -1,0 +1,36 @@
+<%- include("../partials/head", { title: t("contact.title") }) %>
+<section class="hero small">
+  <div class="hero-inner">
+    <h1><%= t("contact.h1") %></h1>
+    <p><%= t("contact.intro") %></p>
+  </div>
+</section>
+<section class="content-page">
+  <div class="cards">
+    <div class="card">
+      <h3><%= t("contact.phone") %></h3>
+      <p><a href="tel:+33980808386">09 80 80 83 86</a></p>
+      <% if (contactEmail) { %><h3><%= t("contact.email") %></h3><p><a href="mailto:<%= contactEmail %>"><%= contactEmail %></a></p><% } %>
+    </div>
+    <div class="card">
+      <h3><%= t("contact.offices") %></h3>
+      <p><b>Marseille</b><br>165 boulevard Boisson, 13004 Marseille</p>
+      <p><b>Paris</b><br>2 passage Flourens, 75017 Paris</p>
+    </div>
+  </div>
+  <h2 id="ecrire" style="margin-top:36px"><%= t("contact.form.title") %></h2>
+  <% if (sent) { %><p class="success"><%= t("contact.form.sent") %></p><% } %>
+  <% if (errors) { %><p class="error"><%= errors %></p><% } %>
+  <form method="post" action="/contact" class="stack" style="max-width:520px">
+    <label><%= t("contact.form.name") %> *<input name="nom" required value="<%= form.nom || "" %>"></label>
+    <label>Email *<input type="email" name="email" required value="<%= form.email || "" %>"></label>
+    <label><%= t("contact.form.phone") %><input name="phone" value="<%= form.phone || "" %>"></label>
+    <label><%= t("contact.form.profile") %><select name="profil"><% for (const o of t("contact.form.profile.options").split("|")) { %><option <%= form.profil === o ? "selected" : "" %>><%= o %></option><% } %></select></label>
+    <label><%= t("contact.form.message") %> *<textarea name="message" rows="5" required><%= form.message || "" %></textarea></label>
+    <label class="hp" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="btn btn-primary" type="submit"><%= t("contact.form.submit") %></button>
+    <p class="muted small"><%= t("contact.form.note") %></p>
+  </form>
+</section>
+<script type="application/ld+json"><%- JSON.stringify({ "@context": "https://schema.org", "@type": "RealEstateAgent", name: "MOVE by France Room", url: canonicalUrl.replace(/\/contact$/, "/"), telephone: "+33980808386", address: [{ "@type": "PostalAddress", streetAddress: "165 boulevard Boisson", postalCode: "13004", addressLocality: "Marseille", addressCountry: "FR" }, { "@type": "PostalAddress", streetAddress: "2 passage Flourens", postalCode: "75017", addressLocality: "Paris", addressCountry: "FR" }] }).replace(/</g, "\\u003c") %></script>
+<%- include("../partials/foot") %>

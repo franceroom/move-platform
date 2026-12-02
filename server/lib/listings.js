@@ -1,6 +1,6 @@
 const { q } = require("./db");
 
-const VILLES = ["paris", "marseille", "la-ciotat", "montpellier"];
+const VILLES = ["paris", "marseille", "la-ciotat", "saint-cyr-sur-mer", "montpellier"];
 const CATS = ["chambre", "appartement_maison"];
 const SUBS = ["studio", "appartement", "maison"];
 
@@ -9,7 +9,7 @@ function euros(cts) {
 }
 
 function slugify(s) {
-  return s.toLowerCase()
+  return s.toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae")
     .normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 }

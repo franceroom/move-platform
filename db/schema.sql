@@ -123,3 +123,9 @@ CREATE TABLE IF NOT EXISTS password_resets (
   expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Déc. 2026 : messages de contact et candidatures dans la même table (source = proprietaire | contact)
+ALTER TABLE owner_leads ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'proprietaire';
+-- Import depuis properties.france-room.fr : identifiant d'origine (import idempotent)
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS source_ref TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_listings_source_ref ON listings (source_ref) WHERE source_ref IS NOT NULL;

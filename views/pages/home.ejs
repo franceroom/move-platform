@@ -8,6 +8,15 @@
   </div>
 </section>
 
+<section class="promise">
+  <h2><%= t("home.promise.title") %></h2>
+  <div class="promise-grid">
+    <% for (const k of ["location", "furnished", "equipped", "allin", "support"]) { const [h, b] = t("home.promise." + k).split("|"); %>
+    <div class="promise-item"><h3><%= h %></h3><p><%= b %></p></div>
+    <% } %>
+  </div>
+</section>
+
 <section class="why">
   <h2><%= t("home.why.title") %></h2>
   <div class="cards">
@@ -21,6 +30,19 @@
       <p><%= t("home.why.owners.body") %></p>
       <a class="btn btn-primary card-cta" href="/confier-mon-bien"><%= t("home.why.owners.cta") %></a>
     </div>
+  </div>
+</section>
+
+<section class="why">
+  <h2><%= t("home.tenants.title") %></h2>
+  <div class="cards">
+    <% for (const k of ["pro", "student", "move"]) { %>
+    <div class="card"><h3><%= t("home.tenants." + k + ".title") %></h3><p><%= t("home.tenants." + k + ".body") %></p></div>
+    <% } %>
+  </div>
+  <div class="cards" style="margin-top:20px">
+    <div class="card"><h3><%= t("home.services.title") %></h3><p><%= t("home.services.body") %></p></div>
+    <div class="card"><h3><%= t("home.cities.title") %></h3><p><%= t("home.cities.body") %></p><a class="btn btn-primary card-cta" href="/logements"><%= t("home.hero.cta") %></a></div>
   </div>
 </section>
 

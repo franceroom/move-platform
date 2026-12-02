@@ -1,0 +1,13 @@
+<%- include("../partials/head", { title: t("faq.title"), metaDescription: t("faq.metaDescription") }) %>
+<section class="content-page faq">
+  <h1><%= t("faq.title") %></h1>
+  <p><a class="btn btn-ghost" href="#proprietaires"><%= t("faq.owners") %></a> <a class="btn btn-ghost" href="#locataires"><%= t("faq.tenants") %></a></p>
+  <h2 id="proprietaires"><%= t("faq.owners") %></h2>
+  <% for (const [qq, a] of items.owners) { %><details><summary><%= qq %></summary><p><%= a %></p></details><% } %>
+  <p><a class="btn btn-primary" href="/confier-mon-bien"><%= t("nav.owners") %></a></p>
+  <h2 id="locataires"><%= t("faq.tenants") %></h2>
+  <% for (const [qq, a] of items.tenants) { %><details><summary><%= qq %></summary><p><%= a %></p></details><% } %>
+  <p><a class="btn btn-primary" href="/logements"><%= t("home.hero.cta") %></a></p>
+</section>
+<script type="application/ld+json"><%- JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.owners.concat(items.tenants).map(([qq, a]) => ({ "@type": "Question", name: qq, acceptedAnswer: { "@type": "Answer", text: a } })) }).replace(/</g, "\\u003c") %></script>
+<%- include("../partials/foot") %>

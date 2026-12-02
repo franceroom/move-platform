@@ -10,6 +10,7 @@
         <option value="paris" <%= filters.ville === "paris" ? "selected" : "" %>>Paris</option>
         <option value="marseille" <%= filters.ville === "marseille" ? "selected" : "" %>>Marseille</option>
         <option value="la-ciotat" <%= filters.ville === "la-ciotat" ? "selected" : "" %>>La Ciotat</option>
+        <option value="saint-cyr-sur-mer" <%= filters.ville === "saint-cyr-sur-mer" ? "selected" : "" %>>Saint-Cyr-sur-Mer</option>
       </select>
       <select name="cat">
         <option value=""><%= t("search.filters.category") %></option>
@@ -43,7 +44,7 @@
             <div class="result-price"><%= euros(l.loyer_mensuel_cts) %> € <%= t("search.perMonth") %></div>
             <div class="result-title"><%= locale === "en" && l.title_en ? l.title_en : l.title_fr %></div>
             <div class="result-meta">
-              <%= l.ville.charAt(0).toUpperCase() + l.ville.slice(1) %><%= l.quartier ? " · " + l.quartier : "" %>
+              <%= villeLabel(l.ville) %><%= l.quartier ? " · " + l.quartier : "" %>
               <%= l.surface_m2 ? " · " + l.surface_m2 + " m²" : "" %>
             </div>
           </div>

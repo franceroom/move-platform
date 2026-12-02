@@ -1,20 +1,20 @@
-<%- include("../../partials/head", { title: "Candidatures propriétaires" }) %>
+<%- include("../../partials/head", { title: "Candidatures & contacts" }) %>
 <section class="admin-page">
   <%- include("../../partials/admin-nav") %>
-  <h1>Candidatures propriétaires</h1>
+  <h1>Candidatures propriétaires & messages de contact</h1>
   <table class="admin-table">
-    <thead><tr><th>#</th><th>Nom</th><th>Contact</th><th>Ville</th><th>Message</th><th>Statut</th><th>Reçu le</th></tr></thead>
+    <thead><tr><th>#</th><th>Origine</th><th>Nom</th><th>Contact</th><th>Ville</th><th>Message</th><th>Statut</th><th>Reçu le</th></tr></thead>
     <tbody>
       <% for (const o of leads) { %>
       <tr>
-        <td><%= o.id %></td><td><%= o.nom %></td>
+        <td><%= o.id %></td><td><%= o.source === "contact" ? "Contact" : "Propriétaire" %></td><td><%= o.nom %></td>
         <td><%= o.email %><%= o.phone ? " · " + o.phone : "" %></td>
         <td><%= o.ville %></td><td class="small"><%= o.message %></td>
         <td><span class="pill pill-draft"><%= o.status %></span></td>
         <td><%= isoDate(o.created_at) %></td>
       </tr>
       <% } %>
-      <% if (!leads.length) { %><tr><td colspan="7" class="muted">Aucune candidature.</td></tr><% } %>
+      <% if (!leads.length) { %><tr><td colspan="8" class="muted">Aucune candidature.</td></tr><% } %>
     </tbody>
   </table>
   <p class="muted small">Process : contact → estimation → mandat DocuSign → création de l'annonce ici → reprise dans ImmobilierLoyer.</p>

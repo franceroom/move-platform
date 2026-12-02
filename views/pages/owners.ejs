@@ -11,6 +11,13 @@
     <div class="card"><h3>2. <%= t("owners.step2.title") %></h3><p><%= t("owners.step2.body") %></p></div>
     <div class="card"><h3>3. <%= t("owners.step3.title") %></h3><p><%= t("owners.step3.body") %></p></div>
   </div>
+  <h2 style="margin-top:36px"><%= t("owners.services.title") %></h2>
+  <p><%= t("owners.services.intro") %></p>
+  <ul class="checklist"><% for (const it of t("owners.services.list").split("|")) { %><li><%= it %></li><% } %></ul>
+  <div class="cards" style="margin-top:20px">
+    <div class="card"><h3><%= t("owners.secure.title") %></h3><ul class="checklist"><% for (const it of t("owners.secure.list").split("|")) { %><li><%= it %></li><% } %></ul></div>
+    <div class="card"><h3><%= t("owners.fee.title") %></h3><p><%= t("owners.fee.body") %></p><a class="btn btn-ghost card-cta" href="/faq#proprietaires"><%= t("nav.faq") %></a></div>
+  </div>
   <h2 id="candidater" style="margin-top:36px"><%= t("owners.form.title") %></h2>
   <% if (sent) { %><p class="success"><%= t("owners.form.sent") %></p><% } %>
   <% if (errors) { %><p class="error"><%= errors %></p><% } %>
@@ -19,6 +26,11 @@
     <label>Email *<input type="email" name="email" required value="<%= form.email || "" %>"></label>
     <label><%= t("owners.form.phone") %><input name="phone" value="<%= form.phone || "" %>"></label>
     <label><%= t("owners.form.city") %><input name="ville" value="<%= form.ville || "" %>"></label>
+    <label><%= t("owners.form.address") %><input name="adresse" value="<%= form.adresse || "" %>"></label>
+    <label><%= t("owners.form.typology") %><select name="typologie"><option value=""></option><% for (const o of t("owners.form.typology.options").split("|")) { %><option <%= form.typologie === o ? "selected" : "" %>><%= o %></option><% } %></select></label>
+    <label><%= t("owners.form.surface") %><input name="surface" inputmode="numeric" value="<%= form.surface || "" %>"></label>
+    <label><%= t("owners.form.availability") %><select name="disponibilite"><option value=""></option><% for (const o of t("owners.form.availability.options").split("|")) { %><option <%= form.disponibilite === o ? "selected" : "" %>><%= o %></option><% } %></select></label>
+    <label class="hp" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
     <label><%= t("owners.form.message") %><textarea name="message" rows="5" placeholder="<%= t("owners.form.messagePh") %>"><%= form.message || "" %></textarea></label>
     <button class="btn btn-primary" type="submit"><%= t("owners.form.submit") %></button>
     <p class="muted small"><%= t("owners.form.note") %></p>

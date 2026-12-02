@@ -12,6 +12,16 @@ const PORT = process.env.PORT || 3000;
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "..", "views"));
 app.use(express.urlencoded({ extended: true }));
+
+// Domaine principal : quand CANONICAL_HOST est défini (ex. move.immo), toute autre adresse
+// (move-platform.onrender.com, www.move.immo) est redirigée en 301 vers lui. /sante reste joignable partout.
+app.use((req, res, next) => {
+  const canon = process.env.CANONICAL_HOST;
+  if (canon && req.hostname !== canon && req.path !== "/sante" && !req.path.startsWith("/stripe/") && !req.path.startsWith("/ical/") && !req.path.startsWith("/deposit/")) {
+    return res.redirect(301, `https://${canon}${req.originalUrl}`);
+  }
+  next();
+});
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 app.use(cookieSession({
@@ -43,6 +53,11 @@ app.use((req, res, next) => {
   res.locals.hasRole = (r) => hasRole(req.session.user, r);
   res.locals.googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
   res.locals.env = process.env.NODE_ENV || "development";
+  res.locals.gtmId = /^GTM-[A-Z0-9]+$/.test(process.env.GTM_ID || "") ? process.env.GTM_ID : "";
+  res.locals.contactEmail = process.env.PUBLIC_CONTACT_EMAIL || "";
+  res.locals.canonicalUrl = (process.env.CANONICAL_HOST ? `https://${process.env.CANONICAL_HOST}` : `${req.protocol}://${req.get("host")}`) + req.path;
+  const VILLE_LABELS = { "paris": "Paris", "marseille": "Marseille", "la-ciotat": "La Ciotat", "saint-cyr-sur-mer": "Saint-Cyr-sur-Mer", "montpellier": "Montpellier" };
+  res.locals.villeLabel = (v) => VILLE_LABELS[v] || (v ? v.charAt(0).toUpperCase() + v.slice(1) : "");
   next();
 });
 

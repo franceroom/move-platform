@@ -1,7 +1,26 @@
 </main>
 <footer class="footer">
+  <div class="footer-cols">
+    <div>
+      <p class="footer-brand">move<span class="brand-dot">.</span> <span class="muted">by France Room</span></p>
+      <p class="small"><%= t("footer.byline") %></p>
+    </div>
+    <div>
+      <p class="footer-h"><%= t("nav.contact") %></p>
+      <p class="small"><a href="tel:+33980808386">09 80 80 83 86</a><% if (contactEmail) { %><br><a href="mailto:<%= contactEmail %>"><%= contactEmail %></a><% } %></p>
+      <p class="small">Marseille · 165 bd Boisson, 13004<br>Paris · 2 passage Flourens, 75017</p>
+    </div>
+    <div>
+      <p class="footer-h">MOVE</p>
+      <p class="small"><a href="/logements"><%= t("nav.search") %></a><br><a href="/confier-mon-bien"><%= t("nav.owners") %></a><br><a href="/faq"><%= t("nav.faq") %></a><br><a href="https://france-room.fr/" rel="noopener">France Room</a></p>
+    </div>
+    <div>
+      <p class="footer-h"><%= t("footer.follow") %></p>
+      <p class="small"><a href="https://www.facebook.com/FranceRoom.SARL" rel="noopener" target="_blank">Facebook</a><br><a href="https://www.instagram.com/franceroomsarl/" rel="noopener" target="_blank">Instagram</a><br><a href="https://www.linkedin.com/company/france-room/" rel="noopener" target="_blank">LinkedIn</a></p>
+    </div>
+  </div>
   <div class="footer-inner">
-    <span><%= t("footer.byline") %> — © <%= new Date().getFullYear() %></span>
+    <span>© <%= new Date().getFullYear() %> MOVE by France Room</span>
     <nav>
       <a href="/mentions-legales"><%= t("footer.legal") %></a>
       <a href="/cgu"><%= t("footer.terms") %></a>
@@ -9,5 +28,12 @@
     </nav>
   </div>
 </footer>
+<% if (gtmId) { %>
+<div class="cookie-banner" id="cookie-banner" hidden>
+  <p><%= t("cookies.text") %> <a href="/confidentialite"><%= t("cookies.more") %></a></p>
+  <div><button type="button" class="btn btn-ghost" data-consent="refuse"><%= t("cookies.refuse") %></button>
+  <button type="button" class="btn btn-primary" data-consent="accept"><%= t("cookies.accept") %></button></div>
+</div>
+<% } %>
 </body>
 </html>
