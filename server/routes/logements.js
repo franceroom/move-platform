@@ -33,8 +33,12 @@ router.get("/logement/:slug", async (req, res, next) => {
     const l = await L.bySlug(req.params.slug);
     if (!l || l.status !== "published") return res.status(404).render("pages/404");
     const months = await cal.monthsModel(l.id, 3);
+    // Image d'aperçu pour les liens partagés (WhatsApp, Facebook…) : 1re photo, en adresse absolue.
+    const p0 = l.photos && l.photos[0];
+    const origin = process.env.CANONICAL_HOST ? `https://${process.env.CANONICAL_HOST}` : `${req.protocol}://${req.get("host")}`;
+    const ogImage = p0 ? (p0.url ? (/^https?:\/\//.test(p0.url) ? p0.url : origin + p0.url) : `${origin}/photo/${p0.id}`) : "";
     res.render("pages/listing", {
-      months,
+      months, ogImage,
       title: req.locale === "en" && l.title_en ? l.title_en : l.title_fr,
       metaDescription: (req.locale === "en" && l.description_en ? l.description_en : l.description_fr).slice(0, 155),
       l, euros: L.euros,

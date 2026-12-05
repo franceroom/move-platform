@@ -11,6 +11,7 @@
   <meta property="og:description" content="<%= typeof metaDescription !== "undefined" && metaDescription ? metaDescription : t("site.metaDescription") %>">
   <meta property="og:url" content="<%= canonicalUrl %>">
   <meta property="og:type" content="website">
+  <% if (typeof ogImage !== "undefined" && ogImage) { %><meta property="og:image" content="<%= ogImage %>"><meta name="twitter:card" content="summary_large_image"><% } %>
   <meta property="og:locale" content="<%= locale === "en" ? "en_GB" : "fr_FR" %>">
   <link rel="stylesheet" href="/css/move.css">
   <% if (gtmId) { %><meta name="gtm-id" content="<%= gtmId %>"><script src="/js/consent.js" defer></script><% } %>

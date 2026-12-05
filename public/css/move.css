@@ -239,3 +239,14 @@ main { min-height: 60vh; }
 .filters .search-cp { width: 110px; }
 .search-summary { margin: -6px 0 16px; font-size: 14px; color: var(--gris); }
 .search-summary a { color: var(--move-black); text-decoration: underline; }
+
+/* Bouton Partager (fiche annonce) */
+.listing-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.listing-head h1 { margin-right: auto; }
+.share { position: relative; flex-shrink: 0; margin-top: 6px; }
+.share-btn { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; background: var(--move-white); color: var(--move-black); }
+.share-btn:hover { border-color: var(--move-black); }
+.share-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; background: #fff; border: 1px solid #ddd; border-radius: var(--radius); box-shadow: 0 6px 20px rgba(0,0,0,.12); min-width: 190px; padding: 6px; display: flex; flex-direction: column; }
+.share-menu[hidden] { display: none; }
+.share-menu a, .share-menu button { padding: 9px 12px; border-radius: 6px; font-size: 14px; text-align: left; background: none; border: 0; cursor: pointer; color: var(--move-black); font-family: inherit; }
+.share-menu a:hover, .share-menu button:hover { background: #f4f4f4; }
