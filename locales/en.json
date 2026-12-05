@@ -52,6 +52,8 @@
   "notFound.title": "Page not found",
   "notFound.body": "The requested page does not exist or is no longer available.",
   "notFound.back": "Back to home",
+  "listing.available": "Available",
+  "listing.unavailable": "Unavailable",
   "listing.availability": "Availability",
   "listing.cal.free": "Available",
   "listing.cal.busy": "Unavailable",

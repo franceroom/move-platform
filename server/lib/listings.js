@@ -48,7 +48,7 @@ async function byId(id) {
 }
 
 async function allForAdmin() {
-  return q("SELECT id, slug, status, title_fr, ville, category, subcategory, loyer_mensuel_cts, created_at FROM listings ORDER BY created_at DESC");
+  return q("SELECT id, slug, status, disponible, title_fr, ville, category, subcategory, loyer_mensuel_cts, created_at FROM listings ORDER BY created_at DESC");
 }
 
 function fromForm(b) {
@@ -124,4 +124,9 @@ async function setStatus(id, status) {
   await q("UPDATE listings SET status=$1, updated_at=now() WHERE id=$2", [status, id]);
 }
 
-module.exports = { search, bySlug, byId, allForAdmin, create, update, applyPhotos, setStatus, euros, VILLES, CATS, SUBS };
+async function setDisponible(id, disponible) {
+  const rows = await q("UPDATE listings SET disponible=$1, updated_at=now() WHERE id=$2 RETURNING disponible", [Boolean(disponible), id]);
+  return rows[0] ? rows[0].disponible : null;
+}
+
+module.exports = { search, bySlug, byId, allForAdmin, create, update, applyPhotos, setStatus, setDisponible, euros, VILLES, CATS, SUBS };

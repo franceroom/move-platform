@@ -34,6 +34,7 @@
       <% for (const l of results) { %>
         <a class="result-card" href="/logement/<%= l.slug %>">
           <div class="thumb">
+            <span class="dispo-badge <%= l.disponible === false ? "off" : "on" %>"><%= l.disponible === false ? t("listing.unavailable") : t("listing.available") %></span>
             <% if (l.photos && l.photos.length) { %>
               <img src="<%= photoSrc(l.photos[0]) %>" alt="<%= l.photos[0].alt %>" loading="lazy">
             <% } else { %>

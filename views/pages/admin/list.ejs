@@ -13,16 +13,23 @@
     <span id="search-count" class="muted small"></span>
   </div>
   <table class="admin-table">
-    <thead><tr><th>ID</th><th>Titre</th><th>Ville</th><th>Catégorie</th><th>Loyer</th><th>Statut</th><th></th></tr></thead>
+    <thead><tr><th>ID</th><th>Titre</th><th>Ville</th><th>Catégorie</th><th>Loyer</th><th>Statut</th><th>Disponible</th><th></th></tr></thead>
     <tbody>
       <% for (const r of rows) { %>
-      <tr class="annonce-row" data-filtre="<%= ((r.title_fr||"") + " " + (r.title_en||"") + " " + (r.ville||"") + " " + (r.category||"") + " " + (r.subcategory||"") + " " + (euros(r.loyer_mensuel_cts)) + " " + (r.status||"")).toLowerCase() %>">
+      <tr class="annonce-row" data-filtre="<%= ((r.title_fr||"") + " " + (r.title_en||"") + " " + (r.ville||"") + " " + (r.category||"") + " " + (r.subcategory||"") + " " + (euros(r.loyer_mensuel_cts)) + " " + (r.status||"") + " " + (r.disponible === false ? "indisponible" : "disponible")).toLowerCase() %>">
         <td><%= r.id %></td>
         <td><a href="/admin/annonces/<%= r.id %>/edit"><%= r.title_fr %></a></td>
         <td><%= r.ville %></td>
         <td><%= r.category %><%= r.subcategory ? " / " + r.subcategory : "" %></td>
         <td><%= euros(r.loyer_mensuel_cts) %> €</td>
         <td><span class="pill pill-<%= r.status %>"><%= r.status %></span></td>
+        <td>
+          <label class="switch-dispo" title="Cocher = disponible, décocher = indisponible">
+            <input type="checkbox" class="toggle-dispo" data-id="<%= r.id %>" <%= r.disponible === false ? "" : "checked" %>>
+            <span class="switch-track"></span>
+            <span class="switch-label"><%= r.disponible === false ? "Indisponible" : "Disponible" %></span>
+          </label>
+        </td>
         <td>
           <form method="post" action="/admin/annonces/<%= r.id %>/status">
             <% if (r.status !== "published") { %>
@@ -38,4 +45,5 @@
   </table>
 </section>
 <script src="/js/admin-search.js"></script>
+<script src="/js/admin-dispo.js"></script>
 <%- include("../../partials/foot") %>

@@ -68,6 +68,18 @@ router.post("/annonces/:id/status", G, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// Interrupteur « Disponible / Indisponible » du dashboard (appel AJAX ; repli formulaire classique).
+router.post("/annonces/:id/disponible", G, express.json(), async (req, res, next) => {
+  try {
+    const v = req.body.disponible;
+    const val = v === true || v === "1" || v === "true" || v === "on";
+    const saved = await L.setDisponible(req.params.id, val);
+    if (saved === null) return res.status(404).json({ error: "Annonce introuvable" });
+    if (req.is("application/json")) return res.json({ ok: true, disponible: saved });
+    res.redirect("/admin");
+  } catch (e) { next(e); }
+});
+
 router.post("/annonces/:id/blocks", G, async (req, res, next) => {
   try {
     const { start_date, end_date } = req.body;
