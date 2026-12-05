@@ -131,3 +131,5 @@ ALTER TABLE listings ADD COLUMN IF NOT EXISTS source_ref TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_listings_source_ref ON listings (source_ref) WHERE source_ref IS NOT NULL;
 -- Déc. 2026 : disponibilité affichée aux visiteurs (badge vert / rouge), basculée depuis le dashboard
 ALTER TABLE listings ADD COLUMN IF NOT EXISTS disponible BOOLEAN NOT NULL DEFAULT TRUE;
+-- Déc. 2026 : code postal (filtre public « Code postal » et recherche libre)
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS code_postal TEXT NOT NULL DEFAULT '';

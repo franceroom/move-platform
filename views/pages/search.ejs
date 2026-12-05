@@ -5,6 +5,7 @@
     <h1><%= t("search.title") %> <span class="count">(<%= results.length %>)</span></h1>
 
     <form class="filters" method="get" action="/logements">
+      <input class="search-q" type="search" name="q" value="<%= filters.q %>" placeholder="<%= t("search.q.placeholder") %>" aria-label="<%= t("search.q.placeholder") %>">
       <select name="ville">
         <option value=""><%= t("search.filters.city") %></option>
         <option value="paris" <%= filters.ville === "paris" ? "selected" : "" %>>Paris</option>
@@ -23,9 +24,17 @@
         <option value="appartement" <%= filters.sous === "appartement" ? "selected" : "" %>><%= t("search.filters.subcategory.appartement") %></option>
         <option value="maison" <%= filters.sous === "maison" ? "selected" : "" %>><%= t("search.filters.subcategory.maison") %></option>
       </select>
+      <input class="search-cp" type="text" name="cp" inputmode="numeric" maxlength="5" pattern="\d{2,5}" value="<%= filters.cp %>" placeholder="<%= t("search.filters.cp") %>" aria-label="<%= t("search.filters.cp") %>">
       <input type="number" name="budget" min="0" step="50" placeholder="<%= t("search.filters.budget") %>" value="<%= filters.budgetMaxCts ? filters.budgetMaxCts/100 : "" %>">
       <button class="btn btn-primary" type="submit"><%= t("search.filters.apply") %></button>
     </form>
+    <% const filtresActifs = filters.q || filters.cp || filters.ville || filters.cat || filters.sous || filters.budgetMaxCts; %>
+    <% if (filtresActifs) { %>
+    <p class="search-summary">
+      <%= results.length > 1 ? t("search.found.many", { n: results.length }) : t("search.found.one", { n: results.length }) %>
+      · <a href="/logements"><%= t("search.reset") %></a>
+    </p>
+    <% } %>
 
     <div class="results">
       <% if (!results.length) { %>
@@ -45,7 +54,7 @@
             <div class="result-price"><%= euros(l.loyer_mensuel_cts) %> € <%= t("search.perMonth") %></div>
             <div class="result-title"><%= locale === "en" && l.title_en ? l.title_en : l.title_fr %></div>
             <div class="result-meta">
-              <%= villeLabel(l.ville) %><%= l.quartier ? " · " + l.quartier : "" %>
+              <%= villeLabel(l.ville) %><%= l.code_postal ? " " + l.code_postal : "" %><%= l.quartier ? " · " + l.quartier : "" %>
               <%= l.surface_m2 ? " · " + l.surface_m2 + " m²" : "" %>
             </div>
           </div>

@@ -20,6 +20,13 @@ const bcrypt = require("bcryptjs");
   await client.query(sql);
   console.log("[migrate] schéma OK");
 
+  // Code postal vide → repris de l'adresse interne si elle en contient un (5 chiffres). Rien n'est deviné.
+  const { rows: sansCp } = await client.query("SELECT id, adresse FROM listings WHERE code_postal = '' AND adresse <> ''");
+  for (const r of sansCp) {
+    const m = String(r.adresse).match(/\b(\d{5})\b/);
+    if (m) await client.query("UPDATE listings SET code_postal = $1 WHERE id = $2", [m[1], r.id]);
+  }
+
   if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
     const { rows } = await client.query("SELECT COUNT(*)::int AS n FROM users");
     if (rows[0].n === 0) {

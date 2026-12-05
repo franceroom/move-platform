@@ -233,3 +233,9 @@ main { min-height: 60vh; }
 .switch-dispo input:focus-visible + .switch-track { outline: 2px solid var(--move-black); outline-offset: 2px; }
 .switch-label { font-size: 13px; font-weight: 600; min-width: 82px; }
 .switch-dispo.saving { opacity: .55; pointer-events: none; }
+
+/* Recherche libre + code postal (page Nos logements) */
+.filters .search-q { flex: 1 1 100%; padding: 12px 14px; font-size: 15px; border-radius: 999px; }
+.filters .search-cp { width: 110px; }
+.search-summary { margin: -6px 0 16px; font-size: 14px; color: var(--gris); }
+.search-summary a { color: var(--move-black); text-decoration: underline; }
