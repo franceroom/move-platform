@@ -1,0 +1,39 @@
+<%- include("../partials/head", { title: t("apply.title") }) %>
+<% const titre = locale === "en" && l.title_en ? l.title_en : l.title_fr; %>
+<section class="content-page apply-page">
+  <p class="small"><a href="/logement/<%= l.slug %>">← <%= t("apply.back") %></a></p>
+  <h1><%= t("apply.title") %></h1>
+  <p class="muted"><%= titre %> — <%= euros(l.loyer_mensuel_cts) %> € <%= t("search.perMonth") %></p>
+  <% if (sent) { %>
+    <p class="success"><%= t("apply.sent") %></p>
+  <% } else { %>
+  <p><%= t("apply.intro") %></p>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <form method="post" class="stack" style="max-width:560px">
+    <label><%= t("apply.name") %> *<input name="nom" required autocomplete="name" value="<%= form.nom || "" %>"></label>
+    <div class="grid2">
+      <label>Email *<input type="email" name="email" required autocomplete="email" value="<%= form.email || "" %>"></label>
+      <label><%= t("apply.phone") %> *<input type="tel" name="phone" required autocomplete="tel" value="<%= form.phone || "" %>"></label>
+    </div>
+    <label><%= t("apply.start") %> *<input type="date" name="start_date" required min="<%= today %>" value="<%= form.start_date || "" %>"></label>
+    <div class="grid2">
+      <label><%= t("apply.months") %> <span class="muted small">(<%= t("apply.optional") %>)</span><input type="number" name="months" min="1" max="36" value="<%= form.months || "" %>"></label>
+      <label><%= t("apply.end") %> <span class="muted small">(<%= t("apply.optional") %>)</span><input type="date" name="end_date" min="<%= today %>" value="<%= form.end_date || "" %>"></label>
+    </div>
+    <fieldset class="garanties">
+      <legend><%= t("apply.garantie") %> *</legend>
+      <label class="radio"><input type="radio" name="garantie" value="entreprise" required <%= form.garantie === "entreprise" ? "checked" : "" %>> <%= t("apply.g.entreprise") %></label>
+      <label class="radio"><input type="radio" name="garantie" value="visale" <%= form.garantie === "visale" ? "checked" : "" %>> <%= t("apply.g.visale") %></label>
+      <label class="radio"><input type="radio" name="garantie" value="garantme" <%= form.garantie === "garantme" ? "checked" : "" %>> <a href="https://app.garantme.fr/france-room" target="_blank" rel="noopener">GarantMe ↗</a> <span class="muted small">— <a href="https://app.garantme.fr/france-room" target="_blank" rel="noopener"><%= t("apply.g.link") %></a></span></label>
+      <label class="radio"><input type="radio" name="garantie" value="smartgarant" <%= form.garantie === "smartgarant" ? "checked" : "" %>> <a href="https://www.smart-garant.com/fr/partners/franceroom" target="_blank" rel="noopener">SmartGarant ↗</a> <span class="muted small">— <a href="https://www.smart-garant.com/fr/partners/franceroom" target="_blank" rel="noopener"><%= t("apply.g.link") %></a></span></label>
+      <label class="radio"><input type="radio" name="garantie" value="autre" <%= form.garantie === "autre" ? "checked" : "" %>> <%= t("apply.g.autre") %></label>
+      <input name="garantie_autre" class="garantie-autre" placeholder="<%= t("apply.g.autrePh") %>" value="<%= form.garantie_autre || "" %>">
+    </fieldset>
+    <label><%= t("apply.message") %><textarea name="message" rows="5" placeholder="<%= t("apply.messagePh") %>"><%= form.message || "" %></textarea></label>
+    <label class="hp" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="btn btn-primary" type="submit"><%= t("apply.submit") %></button>
+    <p class="muted small"><%= t("apply.note") %></p>
+  </form>
+  <% } %>
+</section>
+<%- include("../partials/foot") %>

@@ -30,7 +30,7 @@
           </div>
         </div>
       </div>
-      <p class="listing-loc"><%= villeLabel(l.ville) %><%= l.quartier ? " · " + l.quartier : "" %></p>
+      <p class="listing-loc"><%= [l.rue, [l.code_postal, villeLabel(l.ville)].filter(Boolean).join(" ")].filter(Boolean).join(", ") %><%= l.quartier ? " · " + l.quartier : "" %></p>
 
       <ul class="badges">
         <% if (l.surface_m2) { %><li><%= l.surface_m2 %> m²</li><% } %>
@@ -76,7 +76,9 @@
         <p class="fee"><%= t("listing.deposit") %> : <%= euros(l.depot_garantie_cts) %> €</p>
       <% } %>
       <p class="fee free"><%= t("listing.noBookingFee") %></p>
-      <a class="btn btn-primary btn-block" href="/logement/<%= l.slug %>/demande"><%= t("listing.requestToBook") %></a>
+      <a class="btn btn-primary btn-block" href="/logement/<%= l.slug %>/postuler"><%= t("apply.cta") %></a>
+      <p class="muted small" style="text-align:center;margin:8px 0 0"><%= t("apply.noAccount") %></p>
+      <a class="btn btn-ghost btn-block" style="margin-top:10px;text-align:center" href="/logement/<%= l.slug %>/demande"><%= t("apply.withAccount") %></a>
       <p class="muted small"><%= t("listing.moderated") %></p>
     </aside>
   </div>

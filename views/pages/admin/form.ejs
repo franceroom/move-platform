@@ -51,7 +51,8 @@
         </select>
       </label>
       <label>Quartier<input name="quartier" value="<%= l ? l.quartier : "" %>"></label>
-      <label>Adresse (interne)<input name="adresse" value="<%= l ? l.adresse : "" %>"></label>
+      <label>Adresse complète (interne, jamais affichée)<input name="adresse" value="<%= l ? l.adresse : "" %>"></label>
+      <label>Rue affichée (sans numéro ni bâtiment — rempli automatiquement depuis l'adresse si vide)<input name="rue" placeholder="Boulevard National" value="<%= l ? (l.rue || "") : "" %>"></label>
       <label>Code postal (affiché, sert au filtre)<input name="code_postal" inputmode="numeric" maxlength="5" pattern="\d{5}" placeholder="13005" value="<%= l ? (l.code_postal || "") : "" %>"></label>
     </div>
     <div class="grid3">

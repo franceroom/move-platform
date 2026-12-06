@@ -59,6 +59,73 @@ router.post("/logement/:slug/demande", requireUser, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// ── Demande de réservation SANS compte (simple formulaire) ──
+// Le message part vers RESERVATION_EMAIL (défaut hello@france-room.fr) et est aussi gardé en base
+// (admin → Candidatures & contacts, origine « Réservation ») au cas où l'e-mail se perdrait.
+const GARANTIES = ["entreprise", "visale", "garantme", "smartgarant", "autre"];
+const reservationEmail = () => process.env.RESERVATION_EMAIL || "hello@france-room.fr";
+const isEmail = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
+const clean = (v, max = 200) => String(v || "").trim().slice(0, max);
+
+function renderPostuler(res, l, form, error, status = 200) {
+  res.status(status).render("pages/postuler", { title: res.locals.t("apply.title"), l, euros: L.euros, form, error,
+    sent: res.req.query.ok === "1" && res.req.method === "GET",
+    today: new Date().toISOString().slice(0, 10) });
+}
+
+router.get("/logement/:slug/postuler", async (req, res, next) => {
+  try {
+    const l = await L.bySlug(req.params.slug);
+    if (!l || l.status !== "published") return res.status(404).render("pages/404");
+    const u = req.session.user;
+    renderPostuler(res, l, u ? { nom: [u.first_name, u.last_name].filter(Boolean).join(" "), email: u.email, phone: u.phone || "" } : {}, null);
+  } catch (e) { next(e); }
+});
+
+router.post("/logement/:slug/postuler", async (req, res, next) => {
+  try {
+    const l = await L.bySlug(req.params.slug);
+    if (!l || l.status !== "published") return res.status(404).render("pages/404");
+    const t = res.locals.t;
+    const f = {
+      nom: clean(req.body.nom), email: clean(req.body.email).toLowerCase(), phone: clean(req.body.phone, 40),
+      start_date: clean(req.body.start_date, 10), months: clean(req.body.months, 3), end_date: clean(req.body.end_date, 10),
+      garantie: clean(req.body.garantie, 20), garantie_autre: clean(req.body.garantie_autre, 120),
+      message: clean(req.body.message, 4000)
+    };
+    if (req.body.website) return res.redirect(`/logement/${l.slug}/postuler?ok=1`); // champ piège anti-robots
+    const today = new Date().toISOString().slice(0, 10);
+    const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+    if (!f.nom || !isEmail(f.email) || !f.phone) return renderPostuler(res, l, f, t("apply.err.contact"), 400);
+    if (!isDate(f.start_date) || f.start_date < today) return renderPostuler(res, l, f, t("request.badDate"), 400);
+    if (f.end_date && (!isDate(f.end_date) || f.end_date <= f.start_date)) return renderPostuler(res, l, f, t("apply.err.end"), 400);
+    const months = f.months ? Math.round(Number(f.months)) : null;
+    if (f.months && !(months >= 1 && months <= 36)) return renderPostuler(res, l, f, t("apply.err.months"), 400);
+    if (!GARANTIES.includes(f.garantie)) return renderPostuler(res, l, f, t("apply.err.garantie"), 400);
+
+    const GL = { entreprise: "Entreprise", visale: "Visale", garantme: "GarantMe", smartgarant: "SmartGarant", autre: "Autre" };
+    const fr = (iso) => iso.split("-").reverse().join("/");
+    const duree = [months && `${months} mois`, f.end_date && `départ le ${fr(f.end_date)}`].filter(Boolean).join(" · ") || "non précisée";
+    const garantie = GL[f.garantie] + (f.garantie === "autre" && f.garantie_autre ? ` (${f.garantie_autre})` : "");
+    const lien = `https://${process.env.CANONICAL_HOST || req.get("host")}/logement/${l.slug}`;
+    const lignes = [
+      `Logement : ${l.title_fr}`, `Lien : ${lien}`, `Loyer affiché : ${L.euros(l.loyer_mensuel_cts)} € / mois`, "",
+      `Nom : ${f.nom}`, `E-mail : ${f.email}`, `Téléphone : ${f.phone}`, "",
+      `Date d'entrée : ${fr(f.start_date)}`, `Durée / départ : ${duree}`, `Garantie : ${garantie}`, "",
+      `Message :`, f.message || "-"
+    ];
+    await q("INSERT INTO owner_leads (nom, email, phone, ville, message, source) VALUES ($1,$2,$3,$4,$5,'reservation')",
+      [f.nom, f.email, f.phone, l.ville, lignes.join("\n")]);
+    try {
+      await mailer.send({ to: reservationEmail(), replyTo: f.email,
+        subject: `MOVE — demande de réservation : ${l.title_fr} (${f.nom})`, text: lignes.join("\n") });
+      await mailer.send({ to: f.email, subject: t("apply.mail.subject"),
+        text: t("apply.mail.body", { title: req.locale === "en" && l.title_en ? l.title_en : l.title_fr, start: fr(f.start_date) }) });
+    } catch (e) { console.error("[postuler] e-mail", e && e.message); }
+    res.redirect(`/logement/${l.slug}/postuler?ok=1`);
+  } catch (e) { next(e); }
+});
+
 // ── Espace locataire ──
 router.get("/compte", requireUser, async (req, res, next) => {
   try {

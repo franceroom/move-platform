@@ -250,3 +250,13 @@ main { min-height: 60vh; }
 .share-menu[hidden] { display: none; }
 .share-menu a, .share-menu button { padding: 9px 12px; border-radius: 6px; font-size: 14px; text-align: left; background: none; border: 0; cursor: pointer; color: var(--move-black); font-family: inherit; }
 .share-menu a:hover, .share-menu button:hover { background: #f4f4f4; }
+
+/* Demande de réservation sans compte */
+.garanties { border: 1px solid #ddd; border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.garanties legend { font-weight: 600; padding: 0 4px; }
+.garanties .radio { display: flex; flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 8px; flex-wrap: nowrap; font-weight: 400; text-align: left; }
+.garanties .radio input { margin-top: 3px !important; flex-shrink: 0; }
+.garanties .radio input { width: auto; margin: 0; padding: 0; }
+.garanties a { text-decoration: underline; color: var(--move-black); font-weight: 600; }
+.garanties .muted a { font-weight: 400; }
+.garantie-autre { margin-top: 2px; }

@@ -1,4 +1,5 @@
 const { q } = require("./db");
+const { streetName } = require("./address");
 
 const VILLES = ["paris", "marseille", "la-ciotat", "saint-cyr-sur-mer", "montpellier"];
 const CATS = ["chambre", "appartement_maison"];
@@ -31,7 +32,7 @@ function matchesQuery(l, query) {
   const words = norm(query).replace(/€/g, " € ").split(/\s+/).filter(w => w && w !== "€" && w !== "euros" && w !== "eur");
   if (!words.length) return true;
   const VL = { "paris": "Paris", "marseille": "Marseille", "la-ciotat": "La Ciotat", "saint-cyr-sur-mer": "Saint-Cyr-sur-Mer", "montpellier": "Montpellier" };
-  const hay = norm([l.title_fr, l.title_en, l.description_fr, l.description_en, l.ville, VL[l.ville] || "", l.quartier, l.code_postal,
+  const hay = norm([l.title_fr, l.title_en, l.description_fr, l.description_en, l.ville, VL[l.ville] || "", l.quartier, l.code_postal, l.rue,
     l.category === "chambre" ? "chambre room" : "appartement maison apartment house", l.subcategory || ""].join(" "));
   const loyer = l.loyer_mensuel_cts / 100;
   return words.every(w => {
@@ -95,6 +96,7 @@ function fromForm(b) {
     quartier: (b.quartier || "").trim(),
     adresse: (b.adresse || "").trim(),
     code_postal: cleanCp(b.code_postal) || cleanCp(b.adresse),
+    rue: streetName(b.rue) || streetName(b.adresse),
     lat: num(b.lat), lng: num(b.lng),
     surface_m2: num(b.surface_m2),
     meuble: b.meuble !== "non",
@@ -116,11 +118,11 @@ async function create(b) {
   const rows = await q(
     `INSERT INTO listings (slug, title_fr, title_en, description_fr, description_en, category, subcategory,
        ville, quartier, adresse, lat, lng, surface_m2, meuble, charges_comprises, type_de_bail,
-       loyer_mensuel_cts, frais_menage_cts, depot_garantie_cts, min_months, ical_import_urls, code_postal)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22) RETURNING id`,
+       loyer_mensuel_cts, frais_menage_cts, depot_garantie_cts, min_months, ical_import_urls, code_postal, rue)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23) RETURNING id`,
     [slug, d.title_fr, d.title_en, d.description_fr, d.description_en, d.category, d.subcategory,
      d.ville, d.quartier, d.adresse, d.lat, d.lng, d.surface_m2, d.meuble, d.charges_comprises, d.type_de_bail,
-     d.loyer_mensuel_cts, d.frais_menage_cts, d.depot_garantie_cts, d.min_months, d.ical_import_urls, d.code_postal]);
+     d.loyer_mensuel_cts, d.frais_menage_cts, d.depot_garantie_cts, d.min_months, d.ical_import_urls, d.code_postal, d.rue]);
   return rows[0].id;
 }
 
@@ -130,11 +132,11 @@ async function update(id, b) {
     `UPDATE listings SET title_fr=$1, title_en=$2, description_fr=$3, description_en=$4, category=$5, subcategory=$6,
        ville=$7, quartier=$8, adresse=$9, lat=$10, lng=$11, surface_m2=$12, meuble=$13, charges_comprises=$14,
        type_de_bail=$15, loyer_mensuel_cts=$16, frais_menage_cts=$17, depot_garantie_cts=$18, min_months=$19,
-       ical_import_urls=$20, code_postal=$22, updated_at=now()
+       ical_import_urls=$20, code_postal=$22, rue=$23, updated_at=now()
      WHERE id=$21`,
     [d.title_fr, d.title_en, d.description_fr, d.description_en, d.category, d.subcategory,
      d.ville, d.quartier, d.adresse, d.lat, d.lng, d.surface_m2, d.meuble, d.charges_comprises,
-     d.type_de_bail, d.loyer_mensuel_cts, d.frais_menage_cts, d.depot_garantie_cts, d.min_months, d.ical_import_urls, id, d.code_postal]);
+     d.type_de_bail, d.loyer_mensuel_cts, d.frais_menage_cts, d.depot_garantie_cts, d.min_months, d.ical_import_urls, id, d.code_postal, d.rue]);
 }
 
 // Photos : suppressions cochées + nouveaux fichiers (blobs) ajoutés à la suite.
@@ -160,4 +162,4 @@ async function setDisponible(id, disponible) {
   return rows[0] ? rows[0].disponible : null;
 }
 
-module.exports = { matchesQuery, search, bySlug, byId, allForAdmin, create, update, applyPhotos, setStatus, setDisponible, euros, VILLES, CATS, SUBS };
+module.exports = { streetName, matchesQuery, search, bySlug, byId, allForAdmin, create, update, applyPhotos, setStatus, setDisponible, euros, VILLES, CATS, SUBS };

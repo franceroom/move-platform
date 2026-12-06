@@ -1,5 +1,5 @@
 // Emails transactionnels : Brevo (API) si BREVO_API_KEY, sinon journal console (dev).
-async function send({ to, subject, text }) {
+async function send({ to, subject, text, replyTo }) {
   if (!process.env.BREVO_API_KEY) {
     console.log(`[mail:dev] à=${to} | ${subject} | ${text.replace(/\n/g, " ⏎ ")}`);
     return { dev: true };
@@ -10,7 +10,8 @@ async function send({ to, subject, text }) {
     body: JSON.stringify({
       sender: { name: "Move", email: process.env.MAIL_FROM || "no-reply@move.immo" },
       to: [{ email: to }],
-      subject, textContent: text
+      subject, textContent: text,
+      ...(replyTo ? { replyTo: { email: replyTo } } : {})
     }),
     signal: AbortSignal.timeout(15000)
   });

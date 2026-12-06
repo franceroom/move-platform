@@ -1,15 +1,15 @@
 <%- include("../../partials/head", { title: "Candidatures & contacts" }) %>
 <section class="admin-page">
   <%- include("../../partials/admin-nav") %>
-  <h1>Candidatures propriétaires & messages de contact</h1>
+  <h1>Candidatures, demandes de réservation & messages</h1>
   <table class="admin-table">
     <thead><tr><th>#</th><th>Origine</th><th>Nom</th><th>Contact</th><th>Ville</th><th>Message</th><th>Statut</th><th>Reçu le</th></tr></thead>
     <tbody>
       <% for (const o of leads) { %>
       <tr>
-        <td><%= o.id %></td><td><%= o.source === "contact" ? "Contact" : "Propriétaire" %></td><td><%= o.nom %></td>
+        <td><%= o.id %></td><td><%= o.source === "contact" ? "Contact" : (o.source === "reservation" ? "Réservation" : "Propriétaire") %></td><td><%= o.nom %></td>
         <td><%= o.email %><%= o.phone ? " · " + o.phone : "" %></td>
-        <td><%= o.ville %></td><td class="small"><%= o.message %></td>
+        <td><%= o.ville %></td><td class="small" style="white-space:pre-line"><%= o.message %></td>
         <td><span class="pill pill-draft"><%= o.status %></span></td>
         <td><%= isoDate(o.created_at) %></td>
       </tr>

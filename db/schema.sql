@@ -133,3 +133,5 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_listings_source_ref ON listings (source_re
 ALTER TABLE listings ADD COLUMN IF NOT EXISTS disponible BOOLEAN NOT NULL DEFAULT TRUE;
 -- Déc. 2026 : code postal (filtre public « Code postal » et recherche libre)
 ALTER TABLE listings ADD COLUMN IF NOT EXISTS code_postal TEXT NOT NULL DEFAULT '';
+-- Déc. 2026 : nom de rue PUBLIC (jamais le numéro ni le bâtiment ; l'adresse complète reste interne)
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS rue TEXT NOT NULL DEFAULT '';
