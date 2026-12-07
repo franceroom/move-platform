@@ -42,13 +42,14 @@ function matchesQuery(l, query) {
   });
 }
 
-async function search({ ville, cat, sous, budgetMaxCts, q: query, cp }) {
+async function search({ ville, cat, sous, budgetMaxCts, q: query, cp, dispo }) {
   const cond = ["status = 'published'"];
   const params = [];
   if (ville && VILLES.includes(ville)) { params.push(ville); cond.push(`ville = $${params.length}`); }
   if (cat && CATS.includes(cat)) { params.push(cat); cond.push(`category = $${params.length}`); }
   if (sous && SUBS.includes(sous)) { params.push(sous); cond.push(`subcategory = $${params.length}`); }
   if (budgetMaxCts) { params.push(budgetMaxCts); cond.push(`loyer_mensuel_cts <= $${params.length}`); }
+  if (dispo) cond.push("disponible = TRUE");
   let rows = await q(
     `SELECT * FROM listings WHERE ${cond.join(" AND ")} ORDER BY created_at DESC`, params);
   const cpDigits = String(cp || "").replace(/\D/g, "").slice(0, 5);

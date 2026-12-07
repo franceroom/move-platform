@@ -26,9 +26,10 @@
       </select>
       <input class="search-cp" type="text" name="cp" inputmode="numeric" maxlength="5" pattern="\d{2,5}" value="<%= filters.cp %>" placeholder="<%= t("search.filters.cp") %>" aria-label="<%= t("search.filters.cp") %>">
       <input type="number" name="budget" min="0" step="50" placeholder="<%= t("search.filters.budget") %>" value="<%= filters.budgetMaxCts ? filters.budgetMaxCts/100 : "" %>">
+      <label class="search-dispo"><input type="checkbox" name="dispo" value="1" <%= filters.dispo ? "checked" : "" %> onchange="this.form.submit()"> <%= t("search.filters.dispo") %></label>
       <button class="btn btn-primary" type="submit"><%= t("search.filters.apply") %></button>
     </form>
-    <% const filtresActifs = filters.q || filters.cp || filters.ville || filters.cat || filters.sous || filters.budgetMaxCts; %>
+    <% const filtresActifs = filters.q || filters.cp || filters.ville || filters.cat || filters.sous || filters.budgetMaxCts || filters.dispo; %>
     <% if (filtresActifs) { %>
     <p class="search-summary">
       <%= results.length > 1 ? t("search.found.many", { n: results.length }) : t("search.found.one", { n: results.length }) %>

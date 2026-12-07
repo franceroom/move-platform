@@ -39,6 +39,7 @@
   "search.filters.apply": "Filtrer",
   "search.q.placeholder": "🔎 Mot-clé, quartier ou loyer (ex. 900)",
   "search.filters.cp": "Code postal",
+  "search.filters.dispo": "Disponibles uniquement",
   "search.found.one": "{n} logement trouvé",
   "search.found.many": "{n} logements trouvés",
   "search.reset": "Réinitialiser",

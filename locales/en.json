@@ -39,6 +39,7 @@
   "search.filters.apply": "Filter",
   "search.q.placeholder": "🔎 Keyword, area or rent (e.g. 900)",
   "search.filters.cp": "Postcode",
+  "search.filters.dispo": "Available only",
   "search.found.one": "{n} home found",
   "search.found.many": "{n} homes found",
   "search.reset": "Reset",

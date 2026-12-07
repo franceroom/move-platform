@@ -13,7 +13,8 @@ router.get("/logements", async (req, res, next) => {
       sous: req.query.sous || "",
       budgetMaxCts: Number.isFinite(budgetMaxCts) && budgetMaxCts > 0 ? budgetMaxCts : null,
       q: String(req.query.q || "").slice(0, 100),
-      cp: String(req.query.cp || "").replace(/\D/g, "").slice(0, 5)
+      cp: String(req.query.cp || "").replace(/\D/g, "").slice(0, 5),
+      dispo: req.query.dispo === "1"
     };
     const results = await L.search(filters);
     const pins = results

@@ -237,6 +237,8 @@ main { min-height: 60vh; }
 /* Recherche libre + code postal (page Nos logements) */
 .filters .search-q { flex: 1 1 100%; padding: 12px 14px; font-size: 15px; border-radius: 999px; }
 .filters .search-cp { width: 110px; }
+.filters .search-dispo { display: inline-flex; align-items: center; gap: 6px; padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px; background: #fff; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.filters .search-dispo input { padding: 0; width: 16px; height: 16px; accent-color: #1f9d3a; margin: 0; }
 .search-summary { margin: -6px 0 16px; font-size: 14px; color: var(--gris); }
 .search-summary a { color: var(--move-black); text-decoration: underline; }
 
