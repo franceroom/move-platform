@@ -1,7 +1,7 @@
 // Cookies : choix par finalité (audience, publicité), modifiable à tout moment. Rien n'est chargé avant l'accord.
 (function () {
-  var meta = document.querySelector('meta[name="gtm-id"]'); if (!meta) return;
-  var id = meta.content, loaded = false;
+  var meta = document.querySelector('meta[name="suivi"]'); if (!meta) return;
+  var loaded = false;
   function get(n) { var m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]+)")); return m ? m[1] : null; }
   function put(n, v, days) { document.cookie = n + "=" + v + "; Max-Age=" + days * 86400 + "; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); }
   function read() { var m = /^a([01])p([01])$/.exec(get("move_consent") || ""); return m ? { a: m[1] === "1", p: m[2] === "1" } : null; }
@@ -13,7 +13,7 @@
   // Balises de France Room : GA4 avec l'accord « audience », Google Ads et Meta avec l'accord « publicité ».
   // Les adresses envoyées ne gardent que les paramètres de campagne.
   function direct(c) {
-    var k = {}; try { k = JSON.parse(document.querySelector('meta[name="suivi"]').content); } catch (e) {}
+    var k = {}; try { k = JSON.parse(meta.content); } catch (e) {}
     var ga = c.a && k.ga4, ads = c.p && k.ads, ev = etapes(), keep = new URLSearchParams();
     new URLSearchParams(location.search).forEach(function (x, n) { if (/^(utm_\w+|gclid|gbraid|wbraid|fbclid)$/.test(n)) keep.set(n, x); });
     var url = location.origin + location.pathname + (String(keep) ? "?" + keep : "");
@@ -39,11 +39,6 @@
     gtag("consent", "update", { ad_storage: p, ad_user_data: p, ad_personalization: p, analytics_storage: c.a ? "granted" : "denied" });
     if (!(c.a || c.p) || loaded) return; loaded = true;
     direct(c);
-    window.dataLayer.push({ consent_audience: c.a, consent_publicite: c.p });
-    var ev = document.querySelector('meta[name="track"]');
-    if (ev) ev.content.split(",").forEach(function (n) { if (n) window.dataLayer.push({ event: "move_" + n, etape: n }); });
-    window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-    var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(id); document.head.appendChild(s);
   }
   function post(u, b) { try { fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b), keepalive: true }); } catch (e) {} }
   function choose(c, box) {

@@ -17,7 +17,7 @@
   <% if (typeof css !== "undefined" && css) { %><link rel="stylesheet" href="<%= css %>"><% } %>
   <% if (typeof noindex !== "undefined" && noindex) { %><meta name="robots" content="noindex"><% } %>
   <% if (typeof track !== "undefined" && track && track.length) { %><meta name="track" content="<%= track.join(",") %>"><% } %>
-  <% if (gtmId) { %><meta name="gtm-id" content="<%= gtmId %>"><meta name="suivi" content="<%= suivi %>"><script src="/js/consent.js" defer></script><% } %>
+  <% if (suivi) { %><meta name="suivi" content="<%= suivi %>"><script src="/js/consent.js" defer></script><% } %>
 </head>
 <body>
 <header class="topbar">

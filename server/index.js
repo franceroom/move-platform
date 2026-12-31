@@ -75,8 +75,7 @@ app.use((req, res, next) => {
   if (jeton) res.set("Referrer-Policy", "strict-origin");
   const mesure = !jeton && !req.path.startsWith("/admin");
   const env = (k, d, re) => { const v = process.env[k] === undefined ? d : process.env[k]; return mesure && re.test(v) ? v : ""; };
-  res.locals.gtmId = env("GTM_ID", "", /^GTM-[A-Z0-9]+$/);
-  res.locals.suivi = JSON.stringify({
+  res.locals.suivi = !mesure ? "" : JSON.stringify({
     ga4: env("GA4_ID", "G-KMXL0HYF2K", /^G-[A-Z0-9]+$/), ads: env("GOOGLE_ADS_ID", "AW-786636334", /^AW-\d+$/),
     meta: env("META_PIXEL_ID", "1849452401818388", /^\d+$/), labels: { dossier_envoye: env("ADS_LABEL_DOSSIER", "IWMhCIHH_NgdEK68jPcC", /^[\w-]+$/) }
   });

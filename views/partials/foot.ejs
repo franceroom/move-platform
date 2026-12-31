@@ -25,11 +25,11 @@
       <a href="/mentions-legales"><%= t("footer.legal") %></a>
       <a href="/cgu"><%= t("footer.terms") %></a>
       <a href="/confidentialite"><%= t("footer.privacy") %></a>
-      <% if (gtmId) { %><button type="button" id="cookie-again" class="foot-btn"><%= t("cookies.again") %></button><% } %>
+      <% if (suivi) { %><button type="button" id="cookie-again" class="foot-btn"><%= t("cookies.again") %></button><% } %>
     </nav>
   </div>
 </footer>
-<% if (gtmId) { %>
+<% if (suivi) { %>
 <div class="cookie-banner" id="cookie-banner" hidden>
   <p><%= t("cookies.text") %> <a href="/confidentialite"><%= t("cookies.more") %></a></p>
   <div data-more hidden class="ck-more"><label><input type="checkbox" name="ck_a"> <%= t("cookies.audience") %></label><label><input type="checkbox" name="ck_p"> <%= t("cookies.ads") %></label><button type="button" class="btn btn-ghost" data-consent="save"><%= t("cookies.save") %></button></div>
