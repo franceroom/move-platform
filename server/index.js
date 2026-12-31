@@ -78,7 +78,7 @@ app.use((req, res, next) => {
   res.locals.gtmId = env("GTM_ID", "", /^GTM-[A-Z0-9]+$/);
   res.locals.suivi = JSON.stringify({
     ga4: env("GA4_ID", "G-KMXL0HYF2K", /^G-[A-Z0-9]+$/), ads: env("GOOGLE_ADS_ID", "AW-786636334", /^AW-\d+$/),
-    meta: env("META_PIXEL_ID", "1849452401818388", /^\d+$/), labels: { dossier_envoye: env("ADS_LABEL_DOSSIER", "", /^[\w-]+$/) }
+    meta: env("META_PIXEL_ID", "1849452401818388", /^\d+$/), labels: { dossier_envoye: env("ADS_LABEL_DOSSIER", "IWMhCIHH_NgdEK68jPcC", /^[\w-]+$/) }
   });
   res.locals.contactEmail = process.env.PUBLIC_CONTACT_EMAIL || "";
   res.locals.canonicalUrl = (process.env.CANONICAL_HOST ? `https://${process.env.CANONICAL_HOST}` : `${req.protocol}://${req.get("host")}`) + req.path;
