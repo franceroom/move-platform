@@ -23,9 +23,9 @@ const FAQ = {
   en: {
     owners: [
       ["How much does it cost?", "Our fee is 15% (VAT included) of the rent collected, bills included. No rent collected, no management fee."],
-      ["What does the 15% cover?", "Publishing your listing on move.immo and across our network of partners and companies, viewings when needed, tenant screening, key handover, rent collection, deposit handling when the contract provides for one, and organising maintenance."],
+      ["What does the 15% cover?", "The day-to-day administration of your property as set out in the general management mandate: finding tenants, leases and inventories, rent collection with a monthly statement, maintenance, arrears follow-up and paperwork. Your mandate gives the details. With a letting mandate, our duties are those set out in that mandate."],
       ["What is not included?", "Preparing the home before its first rental (initial cleaning and professional photos), quoted once we have reviewed your home, mandatory surveys, repair costs, cleaning and linen between stays if you entrust them to us, optional unpaid-rent insurance and any distribution commissions. Every amount is given to you before you sign."],
-      ["Do we need to meet?", "No. You register your home, upload your documents and sign online. You choose how to hand over the keys."],
+      ["How do I hand over my keys?", "Once the mandate is signed, you choose: tracked post, drop-off at our office, a relative, a secure key box or an appointment."],
       ["Can I choose my tenants?", "Yes, with a letting mandate you accept or decline each application within 24 hours, on objective and non-discriminatory grounds. With the management mandate, we choose tenants for you."],
       ["Can I change my mind after signing?", "Yes, within 14 days of signing, online and without giving a reason."]
     ],

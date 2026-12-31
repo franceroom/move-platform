@@ -9,7 +9,7 @@ const O = require("../lib/owners");
 const mailer = require("../lib/mailer");
 const vault = require("../lib/vault");
 const limit = require("../lib/limit");
-const { faqProprietaires } = require("../lib/ownersContent");
+const { faqProprietaires, MISSIONS, HORS_VITRINE } = require("../lib/ownersContent");
 const { sessionUser, staffHome } = require("./auth");
 const { translate } = require("../lib/i18n");
 
@@ -57,7 +57,7 @@ let homes = { at: 0, rows: [] };
 async function vitrine() {
   if (Date.now() - homes.at > 600e3) {
     const rows = await q("SELECT l.id, l.slug, l.title_fr, l.ville, (SELECT p.id FROM listing_photos p WHERE p.listing_id = l.id ORDER BY p.position, p.id LIMIT 1) AS photo FROM listings l WHERE l.status = 'published' ORDER BY l.id");
-    homes = { at: Date.now(), rows: rows.filter(r => r.photo).map(r => ({ ...r, titre: joli(r.title_fr) })) };
+    homes = { at: Date.now(), rows: rows.filter(r => r.photo && !HORS_VITRINE.includes(r.slug) && !/coloc/i.test(r.title_fr)).map(r => ({ ...r, titre: joli(r.title_fr) })) };
   }
   return homes.rows;
 }
@@ -65,7 +65,7 @@ router.get("/confier-mon-bien", async (req, res, next) => {
   try {
     const biens = (await vitrine().catch(() => [])).slice(0, 8); // la page reste servie même si la base ne répond pas
     res.render("pages/owner/landing", { title: "Confier mon logement en location au mois",
-      metaDescription: "Inscrivez votre logement meublé en ligne : dossier, mandat et remise des clés sans rendez-vous. Honoraires de 15 % TTC des loyers.", O, items: faqProprietaires, biens });
+      metaDescription: "Inscrivez votre logement meublé en ligne : dossier, documents et signature du mandat. Honoraires de 15 % TTC des loyers.", O, items: faqProprietaires, missions: MISSIONS, biens });
   } catch (e) { next(e); }
 });
 router.post("/confier-mon-bien", (req, res) => res.redirect(303, "/proprietaires/inscription"));
@@ -221,7 +221,7 @@ E.get("/:id/etape/:n", async (req, res, next) => {
 });
 
 const CHOIX = {
-  type: ["Studio", "Appartement 1 chambre", "Appartement 2 chambres", "Appartement 3 chambres", "Appartement 4 chambres et plus", "Maison", "Autre"],
+  type: ["Studio", "Appartement 1 chambre", "Appartement 2 chambres", "Appartement 3 chambres", "Appartement 4 chambres et plus", "Maison", "Immeuble", "Autre"],
   proprietaire: ["seul", "couple", "indivision", "societe"], meuble: ["oui", "non", "partiel"], dpe: ["A", "B", "C", "D", "E", "F", "G", "aucun"],
   chauffage: ["electrique", "gaz", "collectif", "autre"], formule: Object.keys(O.FORMULES), menage: ["moi", "move"]
 };

@@ -14,7 +14,7 @@
     <label>Adresse <span>Elle ne sera jamais affichée en entier sur le site.</span><input name="adresse" autocomplete="street-address" value="<%= d.adresse || "" %>" placeholder="12 rue de la République"></label>
     <label>Complément <span>Facultatif : bâtiment, appartement.</span><input name="complement" value="<%= d.complement || "" %>"></label>
     <div class="ow-row"><label>Code postal<input name="cp" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="<%= d.cp || "" %>"></label><label>Ville<input name="ville" autocomplete="address-level2" value="<%= d.ville || "" %>"></label></div>
-    <div class="ow-row"><label>Type de logement<select name="type"><option value="">Choisir</option><% for (const o of ["Studio","Appartement 1 chambre","Appartement 2 chambres","Appartement 3 chambres","Appartement 4 chambres et plus","Maison","Autre"]) { %><option <%= sel("type", o) %>><%= o %></option><% } %></select></label>
+    <div class="ow-row"><label>Type de logement<select name="type"><option value="">Choisir</option><% for (const o of ["Studio","Appartement 1 chambre","Appartement 2 chambres","Appartement 3 chambres","Appartement 4 chambres et plus","Maison","Immeuble","Autre"]) { %><option <%= sel("type", o) %>><%= o %></option><% } %></select></label>
     <label>Surface en m²<input name="surface" inputmode="decimal" value="<%= d.surface || "" %>"></label></div>
     <div class="ow-row"><label>Étage<input name="etage" value="<%= d.etage || "" %>" placeholder="3e avec ascenseur"></label>
     <label>Meublé ?<select name="meuble"><option value="">Choisir</option><option value="oui" <%= sel("meuble","oui") %>>Oui, prêt à louer</option><option value="partiel" <%= sel("meuble","partiel") %>>En partie</option><option value="non" <%= sel("meuble","non") %>>Non</option></select></label></div>
@@ -35,7 +35,7 @@
 
 <% } else if (n === 2) { %>
   <h1>Montrez-nous le logement</h1>
-  <p class="ow-sub">Des photos prises avec votre téléphone suffisent. Elles servent à étudier votre dossier, nous referons celles de l'annonce.</p>
+  <p class="ow-sub">De simples photos suffisent. Elles servent à étudier votre dossier, nous referons celles de l'annonce.</p>
   <div class="ow-up" data-up="photo" data-max="<%= PHOTOS_MAX %>">
     <label class="ow-drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple><strong>Ajouter des photos</strong><span><%= PHOTOS_MAX %> maximum. Une par pièce, plus la salle d'eau et la vue.</span></label>
     <ul class="ow-photos" data-list><% for (const p of photos) { %><li data-id="<%= p.id %>"><img src="<%= base %>/docs/<%= p.id %>" alt="Photo du logement" loading="lazy"><button type="button" data-del="<%= p.id %>">Supprimer</button></li><% } %></ul>

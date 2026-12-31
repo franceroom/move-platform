@@ -4,10 +4,10 @@
   <div class="ow-wrap ow-hero-grid">
     <div>
       <h1>Louez votre logement meublé au mois.<br>On s'occupe du reste.</h1>
-      <p class="ow-lead">Inscrivez votre bien en ligne, signez votre mandat et remettez vos clés comme vous voulez. Aucun rendez-vous obligatoire.</p>
+      <p class="ow-lead">Inscrivez votre bien en ligne, signez votre mandat et remettez vos clés comme vous voulez.</p>
       <form class="ow-start" id="start" action="/proprietaires/inscription" method="get">
         <label>Ville<input name="ville" autocomplete="address-level2" placeholder="Votre ville"></label>
-        <label>Logement<select name="type"><option value="">Choisir</option><option>Studio</option><option>Appartement 1 chambre</option><option>Appartement 2 chambres</option><option>Appartement 3 chambres</option><option>Appartement 4 chambres et plus</option><option>Maison</option></select></label>
+        <label>Logement<select name="type"><option value="">Choisir</option><option>Studio</option><option>Appartement 1 chambre</option><option>Appartement 2 chambres</option><option>Appartement 3 chambres</option><option>Appartement 4 chambres et plus</option><option>Maison</option><option>Immeuble</option></select></label>
         <button class="ow-btn dark">Inscrire mon bien</button>
       </form>
       <p class="ow-hint">Gratuit et sans engagement jusqu'à la signature du mandat. Réponse sous <%= O.DELAI %>.</p>
@@ -24,10 +24,10 @@
 <section class="ow-wrap ow-sec">
   <h2>Comment ça marche</h2>
   <ol class="ow-steps">
-    <li><h3>Vous inscrivez votre bien</h3><p>Adresse, photos, documents. Tout se fait depuis votre téléphone.</p></li>
+    <li><h3>Vous inscrivez votre bien</h3><p>Adresse, photos, documents. Votre dossier s'enregistre à chaque étape.</p></li>
     <li><h3>Nous validons votre dossier</h3><p>Une personne de notre équipe l'étudie et vous répond sous <%= O.DELAI %>.</p></li>
     <li><h3>Vous signez votre mandat</h3><p>Il arrive par email et se signe en ligne. Vous gardez 14 jours pour changer d'avis.</p></li>
-    <li><h3>Vous remettez vos clés</h3><p>Nous contrôlons le logement, faisons les photos et publions l'annonce sans vous.</p></li>
+    <li><h3>Vous remettez vos clés</h3><p>Nous contrôlons le logement, faisons les photos et publions l'annonce.</p></li>
   </ol>
 </section>
 
@@ -39,16 +39,12 @@
 <section class="ow-band">
   <div class="ow-wrap ow-sec ow-two">
     <div>
-      <h2>Compris dans les 15 % TTC</h2>
+      <h2>L'administration de votre bien pour 15 % TTC</h2>
       <ul class="ow-check">
-        <li>La publication sur move.immo et auprès de notre réseau de partenaires et d'entreprises</li>
-        <li>Les visites, lorsqu'elles sont nécessaires</li>
-        <li>La vérification des dossiers des locataires</li>
-        <li>La remise des clés</li>
-        <li>La collecte des paiements</li>
-        <li>La gestion du dépôt de garantie, lorsque le contrat en prévoit un</li>
-        <li>L'organisation de la maintenance du logement</li>
+        <% for (const m of missions) { %><li><%= m %></li>
+        <% } %>
       </ul>
+      <p class="ow-note">Ce résumé reprend les missions du mandat de gestion général. Le détail figure dans votre mandat. Si vous choisissez un mandat de location, nos missions sont celles prévues par ce mandat.</p>
     </div>
     <div>
       <h2>À prévoir en plus</h2>
