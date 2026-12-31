@@ -1,0 +1,108 @@
+<!-- wp:html -->
+<style>
+.fh{--j:#FECE16;--n:#231F20;--g:#5c5759;--l:#dedbd3;font:400 17px/1.55 Roboto,Arial,sans-serif;color:var(--n);background:#fff;overflow-x:clip}
+.fh *,.fh *::before{box-sizing:border-box}
+.fh h1,.fh h2,.fh h3{font-family:Raleway,Arial,sans-serif;font-weight:800;line-height:1.1;letter-spacing:-.015em;margin:0;color:inherit;text-wrap:balance}
+.fh p{margin:0 0 14px}
+.fh .w{max-width:1100px;margin:0 auto;padding:0 22px}
+.fh section{padding:68px 0}
+.fh h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:22px;max-width:22em}
+.fh .hero{background:var(--n);color:#fff;padding:64px 0 72px}
+.fh .hero h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.03em;line-height:1.02;max-width:13em}
+.fh .lead{font-size:20px;max-width:34em;margin:20px 0 26px}
+.fh .cta{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+.fh a.b{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;background:var(--j);color:var(--n);font-weight:700;font-size:18px;border-radius:6px;text-decoration:none}
+.fh a.b:hover{background:#ffdd57}
+.fh a.t{color:inherit;text-decoration:underline;text-underline-offset:4px;padding:10px 0}
+.fh :focus-visible{outline:3px solid var(--j);outline-offset:3px}
+.fh .cal{background:#fff;color:var(--n);border-radius:10px;padding:26px 24px 22px;margin-top:44px}
+.fh .cal>p{font-weight:700;margin:0 0 12px}
+.fh .cal input{position:absolute;opacity:0;pointer-events:none}
+.fh .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.fh .tabs label{border:2px solid var(--n);border-radius:6px;padding:9px 14px;font-weight:600;font-size:16px;cursor:pointer;line-height:1.25}
+.fh .mo,.fh .bar{display:grid;grid-template-columns:repeat(12,1fr)}
+.fh .mo span{font-size:14px;color:var(--g);text-align:center}
+.fh .bar{display:none;gap:4px;margin-top:8px}
+.fh .bar div{min-height:84px;padding:12px;border-radius:5px;font-weight:700;line-height:1.2;font-size:17px;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.fh .bar small{font-weight:400;font-size:14px;margin-top:3px}
+.fh .co{background:var(--j)}.fh .mm{background:var(--n);color:#fff}.fh .cd{background:#fff;border:3px solid var(--n)}.fh .ld{background:#d8d3c7}.fh .vs{background:repeating-linear-gradient(135deg,#efece5 0 8px,#fff 8px 16px)}
+.fh .cal .say{display:none;margin:16px 0 0;color:var(--g);font-weight:400}
+.fh #fh1:checked~.tabs [for=fh1],.fh #fh2:checked~.tabs [for=fh2],.fh #fh3:checked~.tabs [for=fh3],.fh #fh4:checked~.tabs [for=fh4]{background:var(--n);color:#fff}
+.fh #fh1:focus-visible~.tabs [for=fh1],.fh #fh2:focus-visible~.tabs [for=fh2],.fh #fh3:focus-visible~.tabs [for=fh3],.fh #fh4:focus-visible~.tabs [for=fh4]{outline:3px solid var(--j);outline-offset:2px}
+.fh #fh1:checked~.b1,.fh #fh2:checked~.b2,.fh #fh3:checked~.b3,.fh #fh4:checked~.b4{display:grid}
+.fh .cal #fh1:checked~.say.s1,.fh .cal #fh2:checked~.say.s2,.fh .cal #fh3:checked~.say.s3,.fh .cal #fh4:checked~.say.s4{display:block}
+.fh table{width:100%;border-collapse:collapse;border:0;margin:0 0 16px}
+.fh th,.fh td{border:0;border-bottom:1px solid var(--l);background:none!important;padding:18px 0;text-align:left;vertical-align:top;font-weight:400}
+.fh th b{display:block;font:800 21px/1.2 Raleway,Arial,sans-serif}
+.fh td{text-align:right;white-space:nowrap;font:800 32px/1 Raleway,Arial,sans-serif;font-variant-numeric:lining-nums;font-feature-settings:"lnum"}
+.fh td small{display:block;font:400 15px/1.4 Roboto,Arial,sans-serif;color:var(--g);margin-top:6px}
+.fh .two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.fh .band{background:#f5f3ee}
+.fh .st{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.fh .st li{counter-increment:s;border-top:4px solid var(--n);padding-top:14px}
+.fh .st li::before{content:counter(s);font:800 32px/1 Raleway,Arial,sans-serif;font-feature-settings:"lnum"}
+.fh .st h3{font-size:19px;margin:8px 0 6px}.fh .st p{color:var(--g);margin:0}
+.fh ul.k{list-style:none;margin:0;padding:0}.fh ul.k li{padding:11px 0;border-bottom:1px solid var(--l)}
+.fh details{border-bottom:1px solid var(--l)}.fh summary{cursor:pointer;font-weight:700;padding:18px 0;font-size:18px}.fh details p{max-width:44em;color:var(--g)}
+.fh .end{background:var(--j)}.fh .end a.b{background:var(--n);color:#fff}
+@media(max-width:820px){.fh section{padding:52px 0}.fh .hero{padding:42px 0 48px}.fh .two{grid-template-columns:1fr;gap:36px}.fh .st{grid-template-columns:1fr 1fr}.fh .cal{padding:20px 16px;margin-top:34px}.fh .mo{display:none}.fh .bar{grid-template-columns:1fr!important;gap:6px}.fh .bar div{grid-column:auto!important;min-height:64px;padding:12px 14px}.fh a.b{width:100%}.fh .bar .long{min-height:120px}}
+@media(max-width:480px){.fh .st{grid-template-columns:1fr}.fh .lead{font-size:18px}}
+</style>
+<div class="fh">
+<section class="hero"><div class="w">
+<h1>Un seul bien. Plusieurs façons de le louer.</h1>
+<p class="lead">Colocation, location au mois, courte durée ou longue durée : nous choisissons avec vous la bonne combinaison pour votre logement, puis nous gérons tout.</p>
+<div class="cta"><a class="b" data-ins href="https://move.immo/france-room/inscription">Inscrire mon bien</a><a class="t" href="/estimation-revenus-locatifs/">Je veux d'abord une estimation</a></div>
+<div class="cal">
+<p>À quoi peut ressembler une année ?</p>
+<input type="radio" name="fh" id="fh1" checked><input type="radio" name="fh" id="fh2"><input type="radio" name="fh" id="fh3"><input type="radio" name="fh" id="fh4">
+<div class="tabs"><label for="fh1">Appartement de 3 chambres</label><label for="fh2">Studio</label><label for="fh3">Ma résidence principale</label><label for="fh4">Je veux un seul locataire</label></div>
+<div class="mo" aria-hidden="true"><span>Sept.</span><span>Oct.</span><span>Nov.</span><span>Déc.</span><span>Janv.</span><span>Févr.</span><span>Mars</span><span>Avril</span><span>Mai</span><span>Juin</span><span>Juil.</span><span>Août</span></div>
+<div class="bar b1"><div class="co long" style="grid-column:span 10">Colocation<small>De septembre à juin, un bail par chambre</small></div><div class="mm" style="grid-column:span 2">Au mois<small>Juillet et août</small></div></div>
+<div class="bar b2"><div class="mm long" style="grid-column:span 5">Location au mois<small>De septembre à janvier</small></div><div class="mm long" style="grid-column:span 5">Location au mois<small>De février à juin</small></div><div class="cd" style="grid-column:span 2">Courte durée<small>Juillet et août, si autorisée</small></div></div>
+<div class="bar b3"><div class="vs long" style="grid-column:span 10">Vous y habitez<small>De septembre à juin</small></div><div class="cd" style="grid-column:span 2">Courte durée<small>Juillet et août</small></div></div>
+<div class="bar b4"><div class="ld long" style="grid-column:span 12">Location longue durée<small>Meublée ou vide, toute l'année</small></div></div>
+<p class="say s1">L'été, les chambres libérées par les étudiants n'attendent pas la rentrée.</p>
+<p class="say s2">Des salariés en mission et des stagiaires une grande partie de l'année, puis les visiteurs de l'été.</p>
+<p class="say s3">À Marseille et à Paris, 90 jours de courte durée par an au maximum.</p>
+<p class="say s4">La formule la plus simple, quand elle correspond à votre projet.</p>
+</div>
+<p style="font-size:15px;margin:14px 0 0">Exemples donnés pour illustrer. La combinaison dépend de votre logement, de sa situation et des règles locales.</p>
+</div></section>
+
+<section><div class="w two">
+<div><h2>Nos honoraires, selon le mode de location</h2><p>Ils sont calculés sur les loyers encaissés, TTC. Quand le mode change, le taux change avec lui.</p><p>Photos professionnelles et diagnostics : sur devis, selon votre bien. Ménage et linge : tarif indiqué avant la signature du mandat.</p></div>
+<table><tbody>
+<tr><th scope="row"><b>Colocation</b>Un bail par chambre</th><td>12 %</td></tr>
+<tr><th scope="row"><b>Location longue durée</b>Votre locataire à l'année</th><td>12 %<small>10 % si le logement est vide</small></td></tr>
+<tr><th scope="row"><b>Location au mois</b>De 1 à 10 mois, avec notre marque move.</th><td>15 %</td></tr>
+<tr><th scope="row"><b>Location courte durée</b>Quelques nuits à quelques semaines</th><td>20 %</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band"><div class="w two">
+<div><h2>Ce que nous faisons pour vous</h2><ul class="k"><li>Choix du mode de location et du loyer</li><li>Annonces, visites et sélection des locataires</li><li>Baux, états des lieux et remise des clés</li><li>Encaissement des loyers et dépôts de garantie</li><li>Suivi de la maintenance</li><li>Comptes rendus de gestion par email</li></ul></div>
+<div><h2>La courte durée, dans les règles</h2><p>À Marseille et à Paris, la location touristique est encadrée. Elle reste possible dans deux cas :</p><ul class="k"><li><b>C'est votre résidence principale :</b> 90 jours par an au maximum.</li><li><b>Ce n'est pas votre résidence principale :</b> avec une autorisation de changement d'usage, qui peut demander une compensation.</li></ul><p style="margin-top:14px">Nous regardons avec vous ce qui est possible. Si la courte durée ne l'est pas, les autres modes de location prennent le relais.</p></div>
+</div></section>
+
+<section><div class="w">
+<h2>Quatre étapes, en ligne</h2>
+<ol class="st"><li><h3>Décrivez votre bien</h3><p>Vous vous arrêtez et reprenez quand vous voulez.</p></li><li><h3>Ajoutez vos documents</h3><p>Ils sont chiffrés et réservés à notre équipe.</p></li><li><h3>Nous étudions votre dossier</h3><p>Réponse sous 48 h ouvrées, avec la combinaison conseillée.</p></li><li><h3>Signez, remettez les clés</h3><p>Le mandat se signe en ligne. Nous nous occupons de la suite.</p></li></ol>
+<div class="cta" style="margin-top:36px"><a class="b" data-ins href="https://move.immo/france-room/inscription">Inscrire mon bien</a></div>
+</div></section>
+
+<section class="band"><div class="w">
+<h2>Vos questions</h2>
+<details><summary>Puis-je changer de mode de location en cours de route ?</summary><p>Oui, à la fin d'une location. Les baux en cours vont à leur terme, puis nous choisissons avec vous le mode suivant.</p></details>
+<details><summary>Mon logement doit-il être meublé ?</summary><p>Oui pour la location au mois et la courte durée, et c'est le cas le plus courant en colocation. La location longue durée est possible en meublé ou en vide.</p></details>
+<details><summary>Combien mon bien peut-il rapporter ?</summary><p>Cela dépend du logement, du quartier et du mode de location. Nous vous donnons une estimation, jamais une garantie de revenus. <a href="/estimation-revenus-locatifs/">Demander une estimation gratuite</a></p></details>
+<details><summary>Mon logement est classé G, est-ce possible ?</summary><p>Non, un logement classé G ne peut plus être mis en location. Vérifiez d'abord votre classe : depuis le changement de calcul du DPE, certains logements chauffés à l'électricité ont gagné une étiquette.</p></details>
+<details><summary>L'inscription m'engage-t-elle ?</summary><p>Non. L'engagement commence à la signature du mandat. Vous disposez ensuite de 14 jours pour changer d'avis.</p></details>
+</div></section>
+
+<section class="end"><div class="w"><h2>Votre bien, la bonne location au bon moment</h2><p style="font-size:19px;max-width:36em">France Room gère des logements depuis 2017, à Marseille et à Paris. Nous sommes titulaires de la carte professionnelle de gestion et de transaction immobilière.</p><div class="cta"><a class="b" data-ins href="https://move.immo/france-room/inscription">Inscrire mon bien</a><a class="t" href="tel:+33980808386">09 80 80 83 86</a></div></div></section>
+</div>
+<script>
+(function(){var q=new URLSearchParams(location.search),o=new URLSearchParams(),n=0;q.forEach(function(v,k){if(/^(utm_\w+|gclid|gbraid|wbraid|fbclid)$/.test(k)){o.set(k,v);n++}});if(!n){o.set("utm_source","france-room.fr");o.set("utm_medium","site");o.set("utm_campaign","location-hybride")}document.querySelectorAll(".fh [data-ins]").forEach(function(a){a.href+="?"+o})})();
+</script>
+<!-- /wp:html -->
