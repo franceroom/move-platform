@@ -15,7 +15,7 @@
     <div class="card">
       <h3><%= t("contact.offices") %></h3>
       <p><b>Marseille</b><br>165 boulevard Boisson, 13004 Marseille</p>
-      <p><b>Paris</b><br>2 passage Flourens, 75017 Paris</p>
+      <p><b>Paris</b><br>26 rue George Sand, 75016 Paris</p>
     </div>
   </div>
   <h2 id="ecrire" style="margin-top:36px"><%= t("contact.form.title") %></h2>
@@ -32,5 +32,5 @@
     <p class="muted small"><%= t("contact.form.note") %></p>
   </form>
 </section>
-<script type="application/ld+json"><%- JSON.stringify({ "@context": "https://schema.org", "@type": "RealEstateAgent", name: "MOVE by France Room", url: canonicalUrl.replace(/\/contact$/, "/"), telephone: "+33980808386", address: [{ "@type": "PostalAddress", streetAddress: "165 boulevard Boisson", postalCode: "13004", addressLocality: "Marseille", addressCountry: "FR" }, { "@type": "PostalAddress", streetAddress: "2 passage Flourens", postalCode: "75017", addressLocality: "Paris", addressCountry: "FR" }] }).replace(/</g, "\\u003c") %></script>
+<script type="application/ld+json"><%- JSON.stringify({ "@context": "https://schema.org", "@type": "RealEstateAgent", name: "MOVE by France Room", url: canonicalUrl.replace(/\/contact$/, "/"), telephone: "+33980808386", address: [{ "@type": "PostalAddress", streetAddress: "165 boulevard Boisson", postalCode: "13004", addressLocality: "Marseille", addressCountry: "FR" }, { "@type": "PostalAddress", streetAddress: "26 rue George Sand", postalCode: "75016", addressLocality: "Paris", addressCountry: "FR" }] }).replace(/</g, "\\u003c") %></script>
 <%- include("../partials/foot") %>
