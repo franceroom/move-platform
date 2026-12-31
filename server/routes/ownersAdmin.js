@@ -15,9 +15,12 @@ const who = (req) => req.session.user.first_name || req.session.user.email;
 router.get("/", async (req, res, next) => {
   try {
     const st = O.STATUS[req.query.statut] ? req.query.statut : "";
-    const files = (await q(`${O.SEL} ORDER BY f.status_at DESC LIMIT 1000`)).map(O.parse);
+    let files = (await q(`${O.SEL} ORDER BY f.status_at DESC LIMIT 1000`)).map(O.parse);
+    const og = ["fr", "move"].includes(req.query.origine) ? req.query.origine : "";
+    const parOrigine = { fr: files.filter(O.estFR).length }; parOrigine.move = files.length - parOrigine.fr;
+    if (og) files = files.filter(f => O.estFR(f) === (og === "fr"));
     const counts = {}; for (const f of files) counts[f.status] = (counts[f.status] || 0) + 1;
-    res.render("pages/admin/dossiers", { title: "Dossiers propriétaires", files: st ? files.filter(f => f.status === st) : files, total: files.length, counts, st, O });
+    res.render("pages/admin/dossiers", { title: "Dossiers propriétaires", files: st ? files.filter(f => f.status === st) : files, total: files.length, counts, st, og, parOrigine, O });
   } catch (e) { next(e); }
 });
 
@@ -26,8 +29,8 @@ const jour = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Europe
 router.get("/export.csv", async (req, res, next) => {
   try {
     const files = (await q(`${O.SEL} ORDER BY f.id`)).map(O.parse);
-    const rows = [["Dossier", "Statut", "Depuis", "Prénom", "Nom", "Email", "Téléphone", "Canal", "Type", "Adresse", "Code postal", "Ville", "Surface", "DPE", "Loyer souhaité", "Formule", "Mandat n°", "Signé le", "Source", "Support", "Campagne", "Annonce", "gclid", "fbclid", "Page d'arrivée", "Créé le", "Envoyé le"]];
-    for (const f of files) { const d = f.data, a = f.attribution; rows.push([f.id, O.STATUS[f.status], jour(f.status_at), f.first_name, f.last_name, f.email, f.phone, f.canal, d.type, d.adresse, d.cp, d.ville, d.surface, d.dpe, d.loyer, (O.FORMULES[d.formule] || {}).titre, f.mandate_number, f.mandate_signed_on ? jour(f.mandate_signed_on).slice(0, 10) : "", a.utm_source, a.utm_medium, a.utm_campaign, a.utm_content, a.gclid, a.fbclid, a.page, jour(f.created_at), jour(f.submitted_at)]); }
+    const rows = [["Dossier", "Origine", "Statut", "Depuis", "Prénom", "Nom", "Email", "Téléphone", "Canal", "Type", "Adresse", "Code postal", "Ville", "Surface", "DPE", "Loyer souhaité", "Modes souhaités", "Usage", "Occupation", "Formule", "Mandat n°", "Signé le", "Source", "Support", "Campagne", "Annonce", "gclid", "fbclid", "Page d'arrivée", "Créé le", "Envoyé le"]];
+    for (const f of files) { const d = f.data, a = f.attribution; rows.push([f.id, O.nomMarque(f), O.STATUS[f.status], jour(f.status_at), f.first_name, f.last_name, f.email, f.phone, f.canal, d.type, d.adresse, d.cp, d.ville, d.surface, d.dpe, d.loyer, O.modesTxt(d), O.RESIDENCE[d.residence], O.OCCUPATION[d.occupation], (O.FORMULES[d.formule] || {}).titre, f.mandate_number, f.mandate_signed_on ? jour(f.mandate_signed_on).slice(0, 10) : "", a.utm_source, a.utm_medium, a.utm_campaign, a.utm_content, a.gclid, a.fbclid, a.page, jour(f.created_at), jour(f.submitted_at)]); }
     res.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=dossiers-proprietaires.csv" }).send(csv(rows));
   } catch (e) { next(e); }
 });

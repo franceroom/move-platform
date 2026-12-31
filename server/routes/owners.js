@@ -21,7 +21,9 @@ const PHOTOS_MAX = 12;
 
 // Tout le parcours est rédigé en français, quel que soit la langue choisie sur le reste du site.
 const fr = (req, res, next) => { req.locale = "fr"; res.locals.locale = "fr"; res.locals.t = (k, v) => translate("fr", k, v); next(); };
-router.use(["/confier-mon-bien", "/proprietaires", "/espace-proprietaire", "/connexion/lien", "/desinscription"], fr);
+router.use(["/confier-mon-bien", "/proprietaires", "/espace-proprietaire", "/connexion/lien", "/desinscription"], fr, (req, res, next) => { res.locals.marque = req.session.marque || ""; next(); });
+const pre = (req) => ({ ...(req.session.pre || {}), ...(req.session.marque === "fr" ? { marque: "fr", formule: "gestion" } : {}) });
+const suite = (req) => "/espace-proprietaire/nouveau" + (req.session.marque === "fr" ? "?m=fr" : "");
 
 // ── Provenance publicitaire ──
 const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
@@ -61,8 +63,12 @@ async function vitrine() {
   }
   return homes.rows;
 }
+// Entrée France Room (location hybride) : même parcours, la marque suit la session puis le dossier.
+router.get("/france-room/inscription", (req, res) => { req.session.marque = "fr"; res.redirect(302, "/proprietaires/inscription"); });
+router.get("/france-room", (req, res) => res.redirect(302, "https://france-room.fr/location-hybride/"));
 router.get("/confier-mon-bien", async (req, res, next) => {
   try {
+    if (req.session.marque) req.session.marque = null;
     const biens = (await vitrine().catch(() => [])).slice(0, 8); // la page reste servie même si la base ne répond pas
     res.render("pages/owner/landing", { title: "Confier mon logement en location au mois",
       metaDescription: "Inscrivez votre logement meublé en ligne : dossier, documents et signature du mandat. Honoraires de 15 % TTC des loyers.", O, items: faqProprietaires, missions: MISSIONS, biens });
@@ -71,13 +77,13 @@ router.get("/confier-mon-bien", async (req, res, next) => {
 router.post("/confier-mon-bien", (req, res) => res.redirect(303, "/proprietaires/inscription"));
 
 // ── Liens par email (connexion et vérification) ──
-async function sendLink(user, next, first) {
+async function sendLink(user, next, first, marque) {
   const token = crypto.randomBytes(32).toString("hex");
   await q("INSERT INTO login_links (token_hash, user_id, next_path, expires_at) VALUES ($1,$2,$3,$4)",
     [sha(token), user.id, next || "", new Date(Date.now() + (first ? 72 : 1) * 3600e3).toISOString()]);
-  await mailer.send({ to: user.email, subject: first ? "Confirmez votre adresse email" : "Votre lien de connexion MOVE",
+  await mailer.send({ to: user.email, marque, subject: first ? "Confirmez votre adresse email" : `Votre lien de connexion ${marque === "fr" ? "France Room" : "MOVE"}`,
     text: first ? "Bonjour,\n\nConfirmez votre adresse pour pouvoir envoyer votre dossier. Ce lien est valable 72 heures."
-      : "Bonjour,\n\nVoici votre lien pour vous connecter à MOVE. Il est valable 1 heure et ne sert qu'une fois.\n\nVous n'avez rien demandé ? Ignorez cet email.",
+      : `Bonjour,\n\nVoici votre lien pour vous connecter à ${marque === "fr" ? "votre espace France Room" : "MOVE"}. Il est valable 1 heure et ne sert qu'une fois.\n\nVous n'avez rien demandé ? Ignorez cet email.`,
     button: { label: first ? "Confirmer mon adresse" : "Me connecter", url: `${O.siteUrl()}/connexion/lien/${token}` } });
 }
 router.get("/connexion/lien", (req, res) => res.render("pages/owner/link", { title: "Connexion par email", etat: req.query.envoye ? "envoye" : "form", token: "" }));
@@ -86,7 +92,7 @@ router.post("/connexion/lien", async (req, res, next) => {
     const email = clean(req.body.email).toLowerCase();
     if (isEmail(email) && limit.allow("lien:" + email, 4, 15) && limit.allow("lienip:" + limit.ipOf(req), 30, 60)) {
       const u = (await q("SELECT * FROM users WHERE email = $1", [email]))[0];
-      if (u) await sendLink(u, "", false);
+      if (u) await sendLink(u, "", false, req.session.marque);
     }
     res.redirect(303, "/connexion/lien?envoye=1");
   } catch (e) { next(e); }
@@ -112,14 +118,14 @@ router.post("/connexion/lien/:token", async (req, res, next) => {
 // ── Inscription ──
 router.get("/proprietaires", (req, res) => res.redirect(301, "/confier-mon-bien"));
 router.get("/proprietaires/inscription", (req, res) => {
-  const pre = lire({ ville: req.query.ville || "", type: req.query.type || "" });
-  if (pre.ville || pre.type) req.session.pre = pre;
-  if (req.session.user) return res.redirect("/espace-proprietaire/nouveau");
+  const deja = lire({ ville: req.query.ville || "", type: req.query.type || "" });
+  if (deja.ville || deja.type) req.session.pre = deja;
+  if (req.session.user) return res.redirect(suite(req));
   res.render("pages/owner/signup", { title: "Inscrire mon bien", error: null, form: {}, track: ["debut_inscription"] });
 });
 router.post("/proprietaires/inscription", async (req, res, next) => {
   try {
-    if (req.session.user) return res.redirect(303, "/espace-proprietaire/nouveau");
+    if (req.session.user) return res.redirect(303, suite(req));
     const f = { email: clean(req.body.email).toLowerCase(), first_name: clean(req.body.first_name, 80), last_name: clean(req.body.last_name, 80), phone: clean(req.body.phone, 30),
       canal: ["email", "whatsapp", "sms"].includes(req.body.canal) ? req.body.canal : "email" };
     const pw = String(req.body.password || "");
@@ -132,16 +138,16 @@ router.post("/proprietaires/inscription", async (req, res, next) => {
     if (!limit.allow("insc:" + limit.ipOf(req), 15, 60)) return bad("Trop d'inscriptions depuis cette connexion. Réessayez dans une heure.");
     const old = (await q("SELECT * FROM users WHERE email = $1", [f.email]))[0];
     if (old) {
-      if (limit.allow("lien:" + f.email, 4, 15)) await sendLink(old, "/espace-proprietaire/nouveau", false);
+      if (limit.allow("lien:" + f.email, 4, 15)) await sendLink(old, suite(req), false, req.session.marque);
       return res.redirect(303, "/connexion/lien?envoye=1");
     }
     const hash = pw ? await bcrypt.hash(pw, 10) : "lien:" + crypto.randomBytes(32).toString("hex");
     const u = (await q("INSERT INTO users (email, password_hash, first_name, last_name, phone, canal, role, locale, is_owner, email_verified_at) VALUES ($1,$2,$3,$4,$5,$6,'tenant','fr',TRUE,NULL) RETURNING *",
       [f.email, hash, f.first_name, f.last_name, f.phone, f.canal]))[0];
     req.session.user = sessionUser(u);
-    const id = await O.create(u.id, req.session.attr || {}, req.session.pre);
+    const id = await O.create(u.id, req.session.attr || {}, pre(req));
     await O.trackOnce(id, "compte_cree", "propriétaire", "Compte créé");
-    sendLink(u, `/espace-proprietaire/${id}`, true).catch(e => console.error("[owners] lien", e.message));
+    sendLink(u, `/espace-proprietaire/${id}`, true, req.session.marque).catch(e => console.error("[owners] lien", e.message));
     res.redirect(303, `/espace-proprietaire/${id}/etape/1`);
   } catch (e) { next(e); }
 });
@@ -174,10 +180,12 @@ E.get("/", async (req, res, next) => {
 // Depuis la publicité ou Google : reprend le brouillon en cours s'il existe.
 E.get("/nouveau", async (req, res, next) => {
   try {
+    if (req.query.m === "fr") req.session.marque = "fr";
     const files = await O.ofUser(req.session.user.id), draft = files.find(f => f.status === "brouillon");
+    if (draft && req.session.marque === "fr" && !O.estFR(draft)) await O.saveData(draft.id, { marque: "fr", formule: "gestion" });
     if (draft) return res.redirect(`/espace-proprietaire/${draft.id}/etape/${O.manqueBien(draft.data).length ? 1 : 2}`);
     if (files.length) return res.redirect("/espace-proprietaire");
-    const id = await O.create(req.session.user.id, req.session.attr || {}, req.session.pre);
+    const id = await O.create(req.session.user.id, req.session.attr || {}, pre(req));
     await O.trackOnce(id, "compte_cree", "propriétaire", "Compte créé");
     req.session.user.is_owner = true;
     res.redirect(`/espace-proprietaire/${id}/etape/1`);
@@ -186,7 +194,7 @@ E.get("/nouveau", async (req, res, next) => {
 E.post("/nouveau", async (req, res, next) => {
   try {
     const files = await O.ofUser(req.session.user.id), draft = files.find(f => f.status === "brouillon");
-    const id = draft ? draft.id : files.length < 50 ? await O.create(req.session.user.id, req.session.attr || {}) : files[0].id;
+    const id = draft ? draft.id : files.length < 50 ? await O.create(req.session.user.id, req.session.attr || {}, req.session.marque === "fr" ? pre(req) : {}) : files[0].id;
     res.redirect(303, `/espace-proprietaire/${id}/etape/1`);
   } catch (e) { next(e); }
 });
@@ -195,7 +203,7 @@ E.param("id", async (req, res, next, id) => {
   try {
     const f = await O.byId(id);
     if (!f || String(f.user_id) !== String(req.session.user.id)) return res.status(404).render("pages/404");
-    req.f = f; next();
+    req.f = f; res.locals.marque = O.estFR(f) ? "fr" : ""; next();
   } catch (e) { next(e); }
 });
 // Événements à remonter dans la mesure publicitaire, une seule fois.
@@ -223,7 +231,8 @@ E.get("/:id/etape/:n", async (req, res, next) => {
 const CHOIX = {
   type: ["Studio", "Appartement 1 chambre", "Appartement 2 chambres", "Appartement 3 chambres", "Appartement 4 chambres et plus", "Maison", "Immeuble", "Autre"],
   proprietaire: ["seul", "couple", "indivision", "societe"], meuble: ["oui", "non", "partiel"], dpe: ["A", "B", "C", "D", "E", "F", "G", "aucun"],
-  chauffage: ["electrique", "gaz", "collectif", "autre"], formule: Object.keys(O.FORMULES), menage: ["moi", "move"]
+  chauffage: ["electrique", "gaz", "collectif", "autre"], formule: Object.keys(O.FORMULES), menage: ["moi", "move"],
+  residence: Object.keys(O.RESIDENCE), occupation: Object.keys(O.OCCUPATION), usage: Object.keys(O.USAGE), chambres: ["1", "2", "3", "4", "5", "6 et plus"]
 };
 function lire(b) {
   const p = {};
@@ -233,6 +242,7 @@ function lire(b) {
   for (const k of ["surface", "loyer"]) if (b[k] !== undefined) { const n = Math.round(Number(String(b[k]).replace(/\s/g, "").replace(",", "."))); p[k] = n > 0 && n < 100000 ? n : ""; }
   for (const k of ["disponible", "dpe_date"]) if (b[k] !== undefined) p[k] = /^\d{4}-\d{2}-\d{2}$/.test(b[k]) ? b[k] : "";
   if (b._equip !== undefined) p.equipements = [].concat(b.equipements || []).filter(x => O.EQUIPEMENTS.includes(x));
+  if (b._modes !== undefined) p.modes = [].concat(b.modes || []).filter(x => x === "conseil" || O.TARIFS.some(t => t.k === x));
   if (p.video && !/^https:\/\/\S+$/.test(p.video)) p.video = "";
   return p;
 }
@@ -266,7 +276,7 @@ E.post("/:id/docs", (req, res, next) => upload.single("file")(req, res, (err) =>
       return res.status(409).json({ error: kind === "photo" ? `${PHOTOS_MAX} photos maximum. Supprimez-en une pour la remplacer.` : "6 fichiers maximum pour ce document." });
     const r = await O.addDoc(f.id, kind, req.file, "propriétaire");
     if (r.error) return res.status(400).json(r);
-    if (kind !== "photo" && f.status !== "brouillon" && f.status !== "complement") O.notify(`MOVE, dossier #${f.id} : document ajouté`, `${f.first_name} ${f.last_name} a ajouté : ${O.DOCS[kind].label}.`, `${O.siteUrl()}/admin/dossiers/${f.id}`);
+    if (kind !== "photo" && f.status !== "brouillon" && f.status !== "complement") O.notify(`${O.nomMarque(f)}, dossier #${f.id} : document ajouté`, `${f.first_name} ${f.last_name} a ajouté : ${O.DOCS[kind].label}.`, `${O.siteUrl()}/admin/dossiers/${f.id}`);
     res.json(r);
   } catch (e) { next(e); }
 });
@@ -296,7 +306,7 @@ E.post("/:id/envoyer", editable, async (req, res, next) => {
       [JSON.stringify({ exact: now, donnees: now, demarrage: req.body.demarrage === "1" ? now : null }), req.body.demarrage === "1", f.id]);
     await O.setStatus(f.id, "soumis", "propriétaire");
     await O.trackOnce(f.id, "dossier_envoye", "propriétaire", "Dossier envoyé");
-    O.notify(`MOVE : ${first ? "nouveau dossier" : "dossier complété"} #${f.id}, ${O.titreBien(f)}`,
+    O.notify(`${O.nomMarque(f)} : ${first ? "nouveau dossier" : "dossier complété"} #${f.id}, ${O.titreBien(f)}`,
       `${f.first_name} ${f.last_name} (${f.email}${f.phone ? ", " + f.phone : ""})\n${O.titreBien(f)}, ${f.data.surface} m², DPE ${f.data.dpe}\nFormule : ${O.FORMULES[f.data.formule].titre} (${O.FORMULES[f.data.formule].mandat})\n\nRéponse promise sous ${O.DELAI}.`, `${O.siteUrl()}/admin/dossiers/${f.id}`);
     res.redirect(303, `/espace-proprietaire/${f.id}?ok=envoye`);
   } catch (e) { next(e); }
@@ -314,7 +324,7 @@ E.post("/:id/cles", async (req, res, next) => {
     const k = { mode, details: clean(req.body.details, 500), le: new Date().toISOString() };
     await q("UPDATE owner_files SET keys_choice = $1, updated_at = now() WHERE id = $2", [JSON.stringify(k), f.id]);
     await O.log(f.id, "propriétaire", "Remise des clés choisie", O.CLES[mode]); // le détail (codes) reste hors du journal
-    O.notify(`MOVE, dossier #${f.id} : clés, ${O.CLES[mode]}`, `${f.first_name} ${f.last_name} a choisi : ${O.CLES[mode]}.\nLes précisions sont dans le dossier.`, `${O.siteUrl()}/admin/dossiers/${f.id}`);
+    O.notify(`${O.nomMarque(f)}, dossier #${f.id} : clés, ${O.CLES[mode]}`, `${f.first_name} ${f.last_name} a choisi : ${O.CLES[mode]}.\nLes précisions sont dans le dossier.`, `${O.siteUrl()}/admin/dossiers/${f.id}`);
     res.redirect(303, `/espace-proprietaire/${f.id}?ok=cles`);
   } catch (e) { next(e); }
 });
@@ -329,7 +339,7 @@ E.post("/:id/renoncer", async (req, res, next) => {
     await O.setStatus(f.id, "retracte", "propriétaire", { silent: true });
     const quand = new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" });
     await O.mailOwner(f, "Accusé de réception de votre rétractation", `Nous avons bien reçu votre rétractation le ${quand}.\n\nContrat concerné : ${f.sinimo_type || "mandat"} n° ${f.mandate_number}, pour le logement situé ${f.data.adresse}, ${f.data.cp} ${f.data.ville}.\nNom : ${f.first_name} ${f.last_name}\n\nCe mandat est annulé. Conservez cet email.`);
-    O.notify(`URGENT, MOVE : rétractation du mandat ${f.mandate_number}`, `${f.first_name} ${f.last_name} a renoncé à son mandat le ${quand}.\nArrêtez toute action sur le logement, retirez l'annonce et organisez le retour des clés.`, `${O.siteUrl()}/admin/dossiers/${f.id}`);
+    O.notify(`URGENT, ${O.nomMarque(f)} : rétractation du mandat ${f.mandate_number}`, `${f.first_name} ${f.last_name} a renoncé à son mandat le ${quand}.\nArrêtez toute action sur le logement, retirez l'annonce et organisez le retour des clés.`, `${O.siteUrl()}/admin/dossiers/${f.id}`);
     res.redirect(303, `/espace-proprietaire/${f.id}?ok=retracte`);
   } catch (e) { next(e); }
 });

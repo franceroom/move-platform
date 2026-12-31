@@ -1,7 +1,7 @@
 <%- include("../../partials/head", { title, css: "/css/owners.css", noindex: true, slim: true }) %>
 <div class="ow"><section class="ow-form">
   <h1>Inscrire mon bien</h1>
-  <p class="ow-sub">Créez votre espace. Vous pourrez vous arrêter et reprendre quand vous voulez.</p>
+  <p class="ow-sub"><%= marque === "fr" ? "Location hybride avec France Room. " : "" %>Créez votre espace. Vous pourrez vous arrêter et reprendre quand vous voulez.</p>
   <% if (error) { %><p class="ow-alert err" role="alert"><%= error %></p><% } %>
   <% if (googleEnabled) { %><a class="ow-btn line wide" href="/auth/google?next=/espace-proprietaire/nouveau">Continuer avec Google</a><p class="ow-or">ou avec votre email</p><% } %>
   <form method="post" action="/proprietaires/inscription" class="ow-fields">

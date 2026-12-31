@@ -5,13 +5,13 @@
   function conds() {
     document.querySelectorAll("[data-if]").forEach(function (el) {
       var p = el.dataset.if.split("="), c = document.querySelector('[name="' + p[0] + '"]:checked');
-      el.hidden = !(c && c.value === p[1]);
+      el.hidden = !(c && p[1].split("|").indexOf(c.value) >= 0);
     });
   }
   document.querySelectorAll("form[data-auto]").forEach(function (form) {
     var t, last = "";
     function data() {
-      var o = {}; new FormData(form).forEach(function (v, k) { if (k === "equipements") (o[k] = o[k] || []).push(v); else o[k] = v; });
+      var o = {}; new FormData(form).forEach(function (v, k) { if (k === "equipements" || k === "modes") (o[k] = o[k] || []).push(v); else o[k] = v; });
       return JSON.stringify(o);
     }
     last = data();

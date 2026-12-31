@@ -2,8 +2,8 @@
 <footer class="footer">
   <div class="footer-cols">
     <div>
-      <p class="footer-brand">move<span class="brand-dot">.</span> <span class="muted">by France Room</span></p>
-      <p class="small"><%= t("footer.byline") %></p>
+      <% const ffr = typeof marque !== "undefined" && marque === "fr"; %><p class="footer-brand"><% if (ffr) { %>FRANCE ROOM<% } else { %>move<span class="brand-dot">.</span> <span class="muted">by France Room</span><% } %></p>
+      <p class="small"><%= ffr ? "Agence de gestion locative depuis 2017. Colocation, location au mois, courte et longue durée." : t("footer.byline") %></p>
     </div>
     <div>
       <p class="footer-h"><%= t("nav.contact") %></p>
@@ -11,8 +11,8 @@
       <p class="small">Marseille · 165 bd Boisson, 13004<br>Paris · 26 rue George Sand, 75016</p>
     </div>
     <div>
-      <p class="footer-h">MOVE</p>
-      <p class="small"><a href="/logements"><%= t("nav.search") %></a><br><a href="/confier-mon-bien"><%= t("nav.owners") %></a><br><a href="/faq"><%= t("nav.faq") %></a><br><a href="https://france-room.fr/" rel="noopener">France Room</a></p>
+      <% if (ffr) { %><p class="footer-h">France Room</p><p class="small"><a href="https://france-room.fr/location-hybride/">La location hybride</a><br><a href="https://france-room.fr/">france-room.fr</a><br><a href="/">move., la location au mois</a></p><% } else { %><p class="footer-h">MOVE</p>
+      <p class="small"><a href="/logements"><%= t("nav.search") %></a><br><a href="/confier-mon-bien"><%= t("nav.owners") %></a><br><a href="/faq"><%= t("nav.faq") %></a><br><a href="https://france-room.fr/" rel="noopener">France Room</a></p><% } %>
     </div>
     <div>
       <p class="footer-h"><%= t("footer.follow") %></p>
@@ -20,7 +20,7 @@
     </div>
   </div>
   <div class="footer-inner">
-    <span>© <%= Math.max(2027, new Date().getFullYear()) %> MOVE by France Room</span>
+    <span>© <%= Math.max(2027, new Date().getFullYear()) %> <%= ffr ? "FRANCE ROOM" : "MOVE by France Room" %></span>
     <nav>
       <a href="/mentions-legales"><%= t("footer.legal") %></a>
       <a href="/cgu"><%= t("footer.terms") %></a>

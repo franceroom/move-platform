@@ -25,6 +25,23 @@ const FORMULES = {
     points: ["Vous validez chaque dossier sous 24 h", "Un refus repose sur un motif objectif et non discriminatoire", "Vous tenez votre calendrier à jour, pour éviter les doubles réservations"], note: "" }
 };
 
+// Deux entrées, un seul parcours : MOVE (location au mois) et France Room (location hybride).
+// Un dossier hybride porte data.marque = "fr" ; sans marque, c'est un dossier MOVE.
+const TARIFS = [
+  { k: "coloc", nom: "Colocation", taux: 12, detail: "Un bail par chambre" },
+  { k: "mois", nom: "Location au mois", taux: 15, detail: "De 1 à 10 mois" },
+  { k: "courte", nom: "Location courte durée", taux: 20, detail: "Si la réglementation l'autorise pour votre bien" },
+  { k: "longue", nom: "Location longue durée", taux: 12, detail: "12 % en meublé, 10 % en vide", vide: 10 }
+];
+const RESIDENCE = { principale: "Ma résidence principale", secondaire: "Une résidence secondaire", investissement: "Un investissement locatif" };
+const OCCUPATION = { libre: "Libre", bientot: "Bientôt libre", loue: "Loué avec un bail", tourisme: "Loué en courte durée" };
+const USAGE = { oui: "Oui", non: "Non", nsp: "Je ne sais pas" };
+const estFR = (f) => Boolean(f && f.data && f.data.marque === "fr");
+const nomMarque = (f) => (estFR(f) ? "France Room" : "MOVE");
+const formulesDe = (f) => (estFR(f) ? { gestion: FORMULES.gestion } : FORMULES);
+const honoraires = (f) => (estFR(f) ? TARIFS.map(t => `${t.nom} ${t.vide ? t.taux + " % en meublé, " + t.vide + " % en vide" : t.taux + " %"}`).join(" ; ") : HONORAIRES + " %");
+const modesTxt = (d) => (d.modes || []).map(k => k === "conseil" ? "Souhaite être conseillé" : (TARIFS.find(t => t.k === k) || {}).nom).filter(Boolean).join(", ");
+
 const DOCS = {
   identite: { label: "Pièce d'identité", aide: "Carte d'identité recto verso, passeport ou titre de séjour.", requis: true },
   propriete: { label: "Justificatif de propriété", aide: "Titre de propriété, attestation du notaire ou dernière taxe foncière.", requis: true },
@@ -59,6 +76,7 @@ function manqueBien(d) {
   if (!d.adresse) m.push("l'adresse"); if (!/^\d{5}$/.test(d.cp || "")) m.push("le code postal"); if (!d.ville) m.push("la ville");
   if (!d.type) m.push("le type de logement"); if (!(Number(d.surface) > 0)) m.push("la surface");
   if (!d.proprietaire) m.push("la situation du propriétaire"); if (!d.meuble) m.push("meublé ou non"); if (!d.dpe) m.push("la classe du DPE");
+  if (d.marque === "fr") { if (!d.residence) m.push("l'usage actuel du logement"); if (!d.occupation) m.push("s'il est libre ou loué"); if (!(d.modes || []).length) m.push("le mode de location souhaité"); }
   return m;
 }
 function manqueDocs(f, docs, { strict = false } = {}) {
@@ -72,7 +90,7 @@ function blocages(f, docs) {
   if (e === "bloque") out.push({ step: 1, txt: "Un logement classé G ne peut pas être mis en location." });
   if (e === "pause") out.push({ step: 1, txt: "Votre dossier est en pause : il manque le DPE." });
   for (const x of manqueDocs(f, docs)) if (!(x.kind === "dpe" && e === "pause")) out.push({ step: 3, txt: `Document à ajouter : ${x.label}.` });
-  if (!FORMULES[f.data.formule]) out.push({ step: 4, txt: "Choisissez votre formule." });
+  if (!formulesDe(f)[f.data.formule]) out.push({ step: 4, txt: "Choisissez votre formule." });
   if (!f.data.menage) out.push({ step: 4, txt: "Indiquez qui s'occupe du ménage et du linge." });
   return out;
 }
@@ -150,7 +168,7 @@ async function notify(subject, text, url) {
 async function mailOwner(f, subject, body, { label = "Ouvrir mon espace", path = "", footer = "" } = {}) {
   try {
     await mailer.send({ to: f.email, subject, replyTo: process.env.NOTIFY_EMAIL || undefined,
-      text: `Bonjour${f.first_name ? " " + f.first_name : ""},\n\n${body}\n\nL'équipe MOVE by France Room`,
+      text: `Bonjour${f.first_name ? " " + f.first_name : ""},\n\n${body}\n\n${estFR(f) ? "L'équipe FRANCE ROOM" : "L'équipe MOVE by France Room"}`, marque: f.data && f.data.marque,
       button: { label, url: `${siteUrl()}/espace-proprietaire/${f.id}${path}` }, footer });
   } catch (e) { console.error("[owners] email", e.message); }
 }
@@ -191,6 +209,6 @@ function peutSeRetracter(f) {
   return Boolean(fin && !f.retracted_at && parisToday() <= fin && ["mandat_signe", "cles", "controle", "en_ligne"].includes(f.status));
 }
 
-module.exports = { STATUS, TIMELINE, DELAI, HONORAIRES, FORMULES, DOCS, EQUIPEMENTS, CLES, MAILS, docsFor, siteUrl, titreBien, dpeEtat, manqueBien, manqueDocs,
+module.exports = { STATUS, TIMELINE, DELAI, HONORAIRES, FORMULES, TARIFS, RESIDENCE, OCCUPATION, USAGE, estFR, nomMarque, formulesDe, honoraires, modesTxt, DOCS, EQUIPEMENTS, CLES, MAILS, docsFor, siteUrl, titreBien, dpeEtat, manqueBien, manqueDocs,
   blocages, modifiable, docsOuverts, byId, ofUser, docsOf, eventsOf, log, create, saveData, trackOnce, addDoc, readDoc, notify, mailOwner, setStatus,
   finRetractation, peutSeRetracter, parisToday, parse, SEL };

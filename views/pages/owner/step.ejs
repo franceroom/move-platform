@@ -1,5 +1,5 @@
 <%- include("../../partials/head", { title, css: "/css/owners.css", noindex: true, slim: true }) %>
-<% const noms = ["Le bien", "Les photos", "Les documents", "La formule", "L'envoi"]; const base = "/espace-proprietaire/" + f.id;
+<% const fr = O.estFR(f), noms = ["Le bien", "Les photos", "Les documents", "La formule", "L'envoi"]; const base = "/espace-proprietaire/" + f.id;
    const sel = (k, v) => d[k] === v ? "selected" : ""; const chk = (k, v) => d[k] === v ? "checked" : "";
    const photos = docs.filter(x => x.kind === "photo"); %>
 <div class="ow"><section class="ow-page" data-file="<%= f.id %>">
@@ -18,6 +18,14 @@
     <label>Surface en m²<input name="surface" inputmode="decimal" value="<%= d.surface || "" %>"></label></div>
     <div class="ow-row"><label>Étage<input name="etage" value="<%= d.etage || "" %>" placeholder="3e avec ascenseur"></label>
     <label>Meublé ?<select name="meuble"><option value="">Choisir</option><option value="oui" <%= sel("meuble","oui") %>>Oui, prêt à louer</option><option value="partiel" <%= sel("meuble","partiel") %>>En partie</option><option value="non" <%= sel("meuble","non") %>>Non</option></select></label></div>
+    <% if (fr) { %>
+    <fieldset><legend>Nombre de chambres</legend><div class="ow-chips"><% for (const k of ["1","2","3","4","5","6 et plus"]) { %><label><input type="radio" name="chambres" value="<%= k %>" <%= chk("chambres", k) %>><span><%= k %></span></label><% } %></div></fieldset>
+    <fieldset><legend>Aujourd'hui, ce logement est</legend><div class="ow-chips"><% for (const [k, l] of Object.entries(O.RESIDENCE)) { %><label><input type="radio" name="residence" value="<%= k %>" <%= chk("residence", k) %>><span><%= l %></span></label><% } %></div></fieldset>
+    <fieldset><legend>Est-il libre ?</legend><div class="ow-chips"><% for (const [k, l] of Object.entries(O.OCCUPATION)) { %><label><input type="radio" name="occupation" value="<%= k %>" <%= chk("occupation", k) %>><span><%= l %></span></label><% } %></div></fieldset>
+    <fieldset><legend>Comment aimeriez-vous le louer ?</legend><input type="hidden" name="_modes" value="1"><p class="ow-small">Plusieurs choix possibles. Nous vous proposerons la combinaison adaptée à votre bien.</p><div class="ow-chips"><% for (const [k, l] of [["conseil", "Conseillez-moi"]].concat(O.TARIFS.map(t => [t.k, t.nom]))) { %><label><input type="checkbox" name="modes" value="<%= k %>" <%= (d.modes || []).includes(k) ? "checked" : "" %>><span><%= l %></span></label><% } %></div></fieldset>
+    <div class="ow-alert" data-if="residence=principale"><strong>Courte durée en résidence principale</strong><p>À Marseille et à Paris, elle est possible 90 jours par an au maximum.</p></div>
+    <fieldset data-if="residence=secondaire|investissement"><legend>Avez-vous une autorisation de changement d'usage ?</legend><p class="ow-small">À Marseille et à Paris, elle est nécessaire pour la courte durée dans un logement qui n'est pas votre résidence principale. Les autres modes de location n'en ont pas besoin.</p><div class="ow-chips"><% for (const [k, l] of Object.entries(O.USAGE)) { %><label><input type="radio" name="usage" value="<%= k %>" <%= chk("usage", k) %>><span><%= l %></span></label><% } %></div></fieldset>
+    <% } %>
     <fieldset><legend>Équipements</legend><input type="hidden" name="_equip" value="1"><div class="ow-chips"><% for (const e of O.EQUIPEMENTS) { %><label><input type="checkbox" name="equipements" value="<%= e %>" <%= (d.equipements || []).includes(e) ? "checked" : "" %>><span><%= e %></span></label><% } %></div></fieldset>
     <fieldset><legend>À qui appartient le logement ?</legend><div class="ow-chips"><% for (const [k, l] of [["seul","À moi seul"],["couple","À mon couple"],["indivision","À plusieurs, en indivision"],["societe","À une société ou SCI"]]) { %><label><input type="radio" name="proprietaire" value="<%= k %>" <%= chk("proprietaire", k) %>><span><%= l %></span></label><% } %></div></fieldset>
     <label data-if="proprietaire=societe">Nom de la société<input name="societe" value="<%= d.societe || "" %>"></label>
@@ -57,25 +65,29 @@
 
 <% } else if (n === 4) { %>
   <h1>Que souhaitez-vous nous confier ?</h1>
-  <p class="ow-sub"><%= O.HONORAIRES %> % TTC des loyers encaissés, quelle que soit la formule.</p>
+  <% if (fr) { %><p class="ow-sub">Nos honoraires TTC, sur les loyers encaissés, selon le mode de location.</p>
+  <table class="ow-tarifs"><% for (const t of O.TARIFS) { %><tr><th><%= t.nom %><small><%= t.detail %></small></th><td><%= t.taux %> %<% if (t.vide) { %><small>ou <%= t.vide %> % en vide</small><% } %></td></tr><% } %></table>
+  <p class="ow-small">Si France Room fait réaliser les photos professionnelles ou les diagnostics, nous avançons leur coût. Il est ensuite déduit de vos premiers loyers. Le montant vous est indiqué avant la signature du mandat.</p>
+  <% } else { %><p class="ow-sub"><%= O.HONORAIRES %> % TTC des loyers encaissés, quelle que soit la formule.</p><% } %>
   <form method="post" action="<%= base %>/etape/4" class="ow-fields" data-auto>
-    <fieldset class="ow-choice"><legend class="sr">Formule</legend><% for (const [k, m] of Object.entries(O.FORMULES)) { %><label><input type="radio" name="formule" value="<%= k %>" <%= chk("formule", k) %> required><span><strong><%= m.titre %></strong><%= m.resume %><ul><% for (const p of m.points) { %><li><%= p %></li><% } %></ul><small><%= m.mandat %>. <%= m.note %></small></span></label><% } %></fieldset>
+    <fieldset class="ow-choice"><legend class="sr">Formule</legend><% for (const [k, m] of Object.entries(O.formulesDe(f))) { %><label><input type="radio" name="formule" value="<%= k %>" <%= chk("formule", k) %> required><span><strong><%= m.titre %></strong><%= m.resume %><ul><% for (const p of m.points) { %><li><%= p %></li><% } %></ul><small><%= m.mandat %>. <%= m.note %></small></span></label><% } %></fieldset>
     <fieldset class="ow-choice two"><legend>Le ménage et le linge entre deux locations</legend>
       <label><input type="radio" name="menage" value="moi" <%= chk("menage","moi") %> required><span><strong>Je m'en occupe</strong>Vous préparez le logement avant chaque arrivée.</span></label>
       <label><input type="radio" name="menage" value="move" <%= chk("menage","move") %>><span><strong>Je vous le confie</strong>Nous organisons le ménage et le linge. Le tarif vous est indiqué avant la signature du mandat.</span></label></fieldset>
     <div class="ow-actions"><a href="<%= base %>/etape/3">Retour</a><button class="ow-btn">Continuer</button></div>
   </form>
 
-<% } else { const fm = O.FORMULES[d.formule]; %>
+<% } else { const fm = O.formulesDe(f)[d.formule]; %>
   <h1>Vérifiez et envoyez</h1>
   <dl class="ow-recap">
     <div><dt>Logement</dt><dd><%= [d.type, d.surface && d.surface + " m²"].filter(Boolean).join(", ") || "À compléter" %><br><%= [d.adresse, d.complement].filter(Boolean).join(", ") %><br><%= [d.cp, d.ville].filter(Boolean).join(" ") %></dd><a href="<%= base %>/etape/1">Modifier</a></div>
+    <% if (fr) { %><div><dt>Location</dt><dd><%= O.modesTxt(d) || "À compléter" %></dd><a href="<%= base %>/etape/1">Modifier</a></div><% } %>
     <div><dt>DPE</dt><dd><%= d.dpe === "aucun" ? "Pas encore de DPE" : d.dpe ? "Classe " + d.dpe : "À compléter" %></dd><a href="<%= base %>/etape/1#dpe">Modifier</a></div>
     <div><dt>Loyer souhaité</dt><dd><%= d.loyer ? d.loyer + " € par mois" : "Non indiqué" %></dd><a href="<%= base %>/etape/1">Modifier</a></div>
     <div><dt>Photos</dt><dd><%= photos.length || "Aucune" %></dd><a href="<%= base %>/etape/2">Modifier</a></div>
     <div><dt>Documents</dt><dd><%= docs.filter(x => x.kind !== "photo").length || "Aucun" %></dd><a href="<%= base %>/etape/3">Modifier</a></div>
-    <div><dt>Formule</dt><dd><%= fm ? fm.titre : "À choisir" %><% if (fm) { %><br><small><%= fm.mandat %>, <%= O.HONORAIRES %> % TTC</small><% } %></dd><a href="<%= base %>/etape/4">Modifier</a></div>
-    <div><dt>Ménage et linge</dt><dd><%= d.menage === "moi" ? "Je m'en occupe" : d.menage === "move" ? "Confié à MOVE" : "À choisir" %></dd><a href="<%= base %>/etape/4">Modifier</a></div>
+    <div><dt>Formule</dt><dd><%= fm ? fm.titre : "À choisir" %><% if (fm) { %><br><small><%= fm.mandat %>, <%= fr ? "honoraires selon le mode de location" : O.HONORAIRES + " % TTC" %></small><% } %></dd><a href="<%= base %>/etape/4">Modifier</a></div>
+    <div><dt>Ménage et linge</dt><dd><%= d.menage === "moi" ? "Je m'en occupe" : d.menage === "move" ? "Confié à " + O.nomMarque(f) : "À choisir" %></dd><a href="<%= base %>/etape/4">Modifier</a></div>
   </dl>
   <% if (blocages.length) { %><div class="ow-alert warn"><strong>Encore un petit effort</strong><ul><% for (const b of blocages) { %><li><a href="<%= base %>/etape/<%= b.step %>"><%= b.txt %></a></li><% } %></ul></div><% } %>
   <% if (!f.email_verified_at) { %><div class="ow-alert warn"><strong>Confirmez votre adresse email</strong><p>Cliquez sur le lien envoyé à <%= f.email %>, puis revenez ici.</p><form method="post" action="<%= base %>/renvoyer-email"><button class="ow-link">Renvoyer l'email</button></form></div><% } %>

@@ -47,7 +47,7 @@ async function relance(f, kind, since, cycle, extra) {
   const [subject, body] = TEXTES[kind][due];
   const unsub = `${O.siteUrl()}/desinscription/${f.id}/${vault.sign(f.id)}`;
   await O.mailOwner(f, subject, body || extra, { label: kind === "abandon" ? "Reprendre mon dossier" : "Ouvrir mon espace",
-    footer: commercial ? `Vous recevez cet email car vous avez commencé à inscrire un logement sur move.immo. <a href="${unsub}">Ne plus recevoir ces rappels</a>` : "" });
+    footer: commercial ? `Vous recevez cet email car vous avez commencé à inscrire un logement avec ${O.nomMarque(f)}. <a href="${unsub}">Ne plus recevoir ces rappels</a>` : "" });
   await O.log(f.id, "système", "Relance envoyée", subject);
 }
 

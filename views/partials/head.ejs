@@ -1,13 +1,13 @@
-<!DOCTYPE html>
+<% const fr = typeof marque !== "undefined" && marque === "fr"; %><!DOCTYPE html>
 <html lang="<%= locale %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= typeof title !== "undefined" && title ? title + " | MOVE" : t("site.tagline") %></title>
+  <title><%= typeof title !== "undefined" && title ? title + (fr ? " | France Room" : " | MOVE") : t("site.tagline") %></title>
   <meta name="description" content="<%= typeof metaDescription !== "undefined" && metaDescription ? metaDescription : t("site.metaDescription") %>">
   <link rel="canonical" href="<%= canonicalUrl %>">
   <meta property="og:site_name" content="MOVE by France Room">
-  <meta property="og:title" content="<%= typeof title !== "undefined" && title ? title + " | MOVE" : t("site.tagline") %>">
+  <meta property="og:title" content="<%= typeof title !== "undefined" && title ? title + (fr ? " | France Room" : " | MOVE") : t("site.tagline") %>">
   <meta property="og:description" content="<%= typeof metaDescription !== "undefined" && metaDescription ? metaDescription : t("site.metaDescription") %>">
   <meta property="og:url" content="<%= canonicalUrl %>">
   <meta property="og:type" content="website">
@@ -21,8 +21,8 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="/">move<span class="brand-dot">.</span><span class="brand-sub">by France Room</span></a>
-  <% if (typeof slim !== "undefined" && slim) { %><nav class="nav nav-slim"><a href="/logements"><%= t("nav.search") %></a><a href="<%= user ? "/espace-proprietaire" : "/connexion?next=/espace-proprietaire" %>"><%= user ? "Mon espace" : t("nav.login") %></a></nav><% } else { %><nav class="nav">
+  <% if (fr) { %><a class="brand brand-fr" href="https://france-room.fr/"><b>FRANCE</b> ROOM</a><% } else { %><a class="brand" href="/">move<span class="brand-dot">.</span><span class="brand-sub">by France Room</span></a><% } %>
+  <% if (typeof slim !== "undefined" && slim) { %><nav class="nav nav-slim"><% if (!fr) { %><a href="/logements"><%= t("nav.search") %></a><% } %><a href="<%= user ? "/espace-proprietaire" : "/connexion?next=/espace-proprietaire" %>"><%= user ? "Mon espace" : t("nav.login") %></a></nav><% } else { %><nav class="nav">
     <a href="/logements"><%= t("nav.search") %></a>
     <a href="/confier-mon-bien"><%= t("nav.owners") %></a>
     <a href="/a-propos"><%= t("nav.about") %></a>
