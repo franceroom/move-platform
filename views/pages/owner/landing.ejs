@@ -3,10 +3,10 @@
 <section class="ow-hero">
   <div class="ow-wrap ow-hero-grid">
     <div>
-      <h1><%= v ? v.h1 : "Louez votre logement meublé au mois." %><% if (!v) { %><br>On s'occupe du reste.<% } %></h1>
+      <h1>Louez votre logement meublé au mois.<br>On s'occupe du reste.</h1>
       <p class="ow-lead">Inscrivez votre bien en ligne, signez votre mandat et remettez vos clés comme vous voulez. Aucun rendez-vous obligatoire.</p>
       <form class="ow-start" id="start" action="/proprietaires/inscription" method="get">
-        <label>Ville<input name="ville" list="villes" autocomplete="address-level2" value="<%= v ? v.nom : "" %>" placeholder="Marseille"></label><datalist id="villes"><option>Marseille</option><option>Paris</option><option>La Ciotat</option></datalist>
+        <label>Ville<input name="ville" autocomplete="address-level2" placeholder="Votre ville"></label>
         <label>Logement<select name="type"><option value="">Choisir</option><option>Studio</option><option>Appartement 1 chambre</option><option>Appartement 2 chambres</option><option>Appartement 3 chambres</option><option>Appartement 4 chambres et plus</option><option>Maison</option></select></label>
         <button class="ow-btn dark">Inscrire mon bien</button>
       </form>
@@ -53,7 +53,7 @@
     <div>
       <h2>À prévoir en plus</h2>
       <ul class="ow-dash">
-        <li>La préparation avant la première location : ménage initial et photos professionnelles</li>
+        <li>La préparation avant la première location (ménage initial et photos professionnelles), sur devis selon le logement</li>
         <li>Les diagnostics obligatoires et le coût des réparations</li>
         <li>Le ménage et le linge entre deux locations, si vous nous les confiez</li>
         <li>L'assurance loyers impayés, en option</li>
@@ -79,20 +79,15 @@
   </div>
 </section>
 
-<% if (v) { %>
-<section class="ow-wrap ow-sec ow-city"><h2><%= v.titre %></h2><p><%= v.texte %></p></section>
-<% } %>
-
 <section class="ow-wrap ow-sec ow-faq">
   <h2>Vos questions</h2>
-  <div><% const faqs = v ? [v.faq].concat(items) : items; for (const [qq, a] of faqs) { %><details><summary><%= qq %></summary><p><%= a %></p></details><% } %>
+  <div><% const faqs = items; for (const [qq, a] of faqs) { %><details><summary><%= qq %></summary><p><%= a %></p></details><% } %>
   <p class="ow-sub">Une autre question ? <a href="/contact">Écrivez-nous</a>, nous vous répondons par email.</p></div>
 </section>
 
-<section class="ow-wrap ow-sec ow-who"><h2>Qui s'occupe de votre logement ?</h2><p>MOVE est la marque de location au mois de France Room, agence de gestion locative créée en 2017 et présente à Marseille et à Paris. Nous sommes titulaires de la carte professionnelle de gestion immobilière, avec garantie financière et assurance de responsabilité civile professionnelle.</p><p>Vos locataires sont des salariés en mission, des personnes en mutation, des étudiants et des stagiaires. Ils restent 30 nuits au minimum.</p></section>
+<section class="ow-wrap ow-sec ow-who"><h2>Qui s'occupe de votre logement ?</h2><p>MOVE est la marque de location au mois de France Room, agence de gestion locative créée en 2017 dont les bureaux sont à Marseille et à Paris. Nous sommes titulaires de la carte professionnelle de gestion immobilière, avec garantie financière et assurance de responsabilité civile professionnelle.</p><p>Vos locataires sont des salariés en mission, des personnes en mutation, des étudiants et des stagiaires. Ils restent 30 nuits au minimum.</p></section>
 
-<section class="ow-end"><div class="ow-wrap"><h2>Votre logement peut être inscrit aujourd'hui</h2><a class="ow-btn dark" href="/proprietaires/inscription">Inscrire mon bien</a>
-<p><% if (!v || v.nom !== "Marseille") { %><a href="/confier-mon-bien/marseille">Propriétaire à Marseille</a><% } %> <% if (!v || v.nom !== "Paris") { %><a href="/confier-mon-bien/paris">Propriétaire à Paris</a><% } %></p></div></section>
+<section class="ow-end"><div class="ow-wrap"><h2>Votre logement peut être inscrit aujourd'hui</h2><a class="ow-btn dark" href="/proprietaires/inscription">Inscrire mon bien</a></div></section>
 <a class="ow-stick" href="/proprietaires/inscription" hidden>Inscrire mon bien</a>
 </div>
 <script src="/js/landing.js" defer></script>

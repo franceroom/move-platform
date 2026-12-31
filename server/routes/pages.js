@@ -91,7 +91,7 @@ router.get("/robots.txt", (req, res) => {
 router.get("/sitemap.xml", async (req, res, next) => {
   try {
     const base = baseUrl(req);
-    const pages = ["/", "/logements", "/confier-mon-bien", "/confier-mon-bien/marseille", "/confier-mon-bien/paris", "/a-propos", "/faq", "/contact", "/mentions-legales", "/confidentialite"];
+    const pages = ["/", "/logements", "/confier-mon-bien", "/a-propos", "/faq", "/contact", "/mentions-legales", "/confidentialite"];
     const listings = await q("SELECT slug, updated_at FROM listings WHERE status = 'published' ORDER BY updated_at DESC");
     const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const urls = pages.map(p => `<url><loc>${esc(base + p)}</loc></url>`)

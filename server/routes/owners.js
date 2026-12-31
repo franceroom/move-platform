@@ -9,7 +9,7 @@ const O = require("../lib/owners");
 const mailer = require("../lib/mailer");
 const vault = require("../lib/vault");
 const limit = require("../lib/limit");
-const { faqProprietaires, VILLES } = require("../lib/ownersContent");
+const { faqProprietaires } = require("../lib/ownersContent");
 const { sessionUser, staffHome } = require("./auth");
 const { translate } = require("../lib/i18n");
 
@@ -61,16 +61,13 @@ async function vitrine() {
   }
   return homes.rows;
 }
-const landing = (ville) => async (req, res, next) => {
+router.get("/confier-mon-bien", async (req, res, next) => {
   try {
-  const v = ville ? VILLES[ville] : null, all = await vitrine().catch(() => []); // la page reste servie même si la base ne répond pas
-  const biens = (v ? all.filter(b => b.ville === ville) : all).slice(0, 8);
-  res.render("pages/owner/landing", { title: v ? v.title : "Confier mon logement en location au mois", metaDescription: v ? v.meta : "Inscrivez votre logement meublé en ligne : dossier, mandat et remise des clés sans rendez-vous. Honoraires de 15 % TTC des loyers.",
-    v, O, items: faqProprietaires, biens });
+    const biens = (await vitrine().catch(() => [])).slice(0, 8); // la page reste servie même si la base ne répond pas
+    res.render("pages/owner/landing", { title: "Confier mon logement en location au mois",
+      metaDescription: "Inscrivez votre logement meublé en ligne : dossier, mandat et remise des clés sans rendez-vous. Honoraires de 15 % TTC des loyers.", O, items: faqProprietaires, biens });
   } catch (e) { next(e); }
-};
-router.get("/confier-mon-bien", landing(null));
-for (const slug of Object.keys(VILLES)) router.get("/confier-mon-bien/" + slug, landing(slug));
+});
 router.post("/confier-mon-bien", (req, res) => res.redirect(303, "/proprietaires/inscription"));
 
 // ── Liens par email (connexion et vérification) ──

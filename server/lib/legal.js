@@ -18,7 +18,7 @@ E-mail : <a href="mailto:contact@france-room.fr">contact@france-room.fr</a>. Té
 
 <h2>Activité réglementée — loi Hoguet</h2>
 <p>
-FRANCE ROOM est titulaire de la carte professionnelle n°&nbsp;<strong>CPI 1301 2018 000 034 274</strong> portant les mentions «&nbsp;Transaction sur immeubles et fonds de commerce&nbsp;» et «&nbsp;Gestion immobilière&nbsp;», délivrée par la Chambre de Commerce et d'Industrie de Marseille-Provence, en application de la loi n°&nbsp;70-9 du 2 janvier 1970 et du décret n°&nbsp;72-678 du 20 juillet 1972.<br>
+FRANCE ROOM est titulaire d'une carte professionnelle en cours de validité, portant les mentions «&nbsp;Transaction sur immeubles et fonds de commerce&nbsp;» et «&nbsp;Gestion immobilière&nbsp;», délivrée par la Chambre de Commerce et d'Industrie de Marseille-Provence, en application de la loi n°&nbsp;70-9 du 2 janvier 1970 et du décret n°&nbsp;72-678 du 20 juillet 1972.<br>
 Garantie financière couvrant notamment les fonds détenus pour le compte de tiers au titre de l'activité de gestion immobilière. Les références du garant sont communiquées sur demande écrite à <a href="mailto:contact@france-room.fr">contact@france-room.fr</a> et figurent sur les documents contractuels.<br>
 Assurance responsabilité civile professionnelle souscrite auprès de <strong>HISCOX</strong>. Les références de la police sont communiquées sur demande écrite à <a href="mailto:contact@france-room.fr">contact@france-room.fr</a>.
 </p>
