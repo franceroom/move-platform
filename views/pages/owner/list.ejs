@@ -1,0 +1,7 @@
+<%- include("../../partials/head", { title, css: "/css/owners.css", noindex: true, slim: true }) %>
+<div class="ow"><section class="ow-page">
+  <h1>Mes logements</h1>
+  <ul class="ow-list"><% for (const f of files) { %><li><a href="/espace-proprietaire/<%= f.id %>"><strong><%= O.titreBien(f) %></strong><span class="ow-pill s-<%= f.status %>"><%= O.STATUS[f.status] %></span></a></li><% } %></ul>
+  <form method="post" action="/espace-proprietaire/nouveau"><button class="ow-btn">Ajouter un logement</button></form>
+</section></div>
+<%- include("../../partials/foot") %>

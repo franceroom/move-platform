@@ -262,3 +262,12 @@ main { min-height: 60vh; }
 .garanties a { text-decoration: underline; color: var(--move-black); font-weight: 600; }
 .garanties .muted a { font-weight: 400; }
 .garantie-autre { margin-top: 2px; }
+
+/* Bandeau cookies : choix par finalité */
+.cookie-banner[hidden], .ck-more[hidden], .cookie-banner button[hidden] { display: none !important; }
+.ck-more { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.foot-btn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.legal-scroll { overflow-x: auto; } .legal-table { border-collapse: collapse; font-size: 14px; min-width: 640px; } .legal-table th, .legal-table td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid #ddd; }
+.cookie-banner .btn { border: 1px solid transparent; cursor: pointer; font-family: inherit; font-size: 15px; padding: 11px 16px; } .cookie-banner .btn-ghost { border-color: #aaa; } .cookie-banner > div { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 640px) { .cookie-banner { left: 0; right: 0; bottom: 0; border-radius: 12px 12px 0 0; padding: 12px 14px; gap: 10px; } .cookie-banner p { flex-basis: 100%; font-size: 13px; } .cookie-banner .btn { padding: 10px 12px; font-size: 14px; } }
+.btn-hero-line { border: 1px solid #fff; color: #fff; margin: 8px 0 0 8px; } .btn-hero-line:hover { background: #fff; color: var(--move-black); }

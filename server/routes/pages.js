@@ -35,43 +35,7 @@ router.use((req, res, next) => {
 
 router.get("/", (req, res) => res.render("pages/home"));
 
-// ── Confier mon bien (candidature propriétaire → owner_leads) ──
-router.get("/confier-mon-bien", (req, res) => {
-  res.render("pages/owners", { title: res.locals.t("owners.title"), sent: req.query.ok === "1", errors: null, form: {} });
-});
-
-router.post("/confier-mon-bien", async (req, res, next) => {
-  try {
-    const f = {
-      nom: clean(req.body.nom),
-      email: clean(req.body.email).toLowerCase(),
-      phone: clean(req.body.phone, 40),
-      ville: clean(req.body.ville),
-      typologie: clean(req.body.typologie, 60),
-      surface: clean(req.body.surface, 10),
-      disponibilite: clean(req.body.disponibilite, 60),
-      adresse: clean(req.body.adresse, 300),
-      message: clean(req.body.message, 4000)
-    };
-    if (req.body.website) return res.redirect("/confier-mon-bien?ok=1#candidater");
-    if (!f.nom || !isEmail(f.email)) {
-      return res.status(400).render("pages/owners", { title: res.locals.t("owners.title"), sent: false, errors: res.locals.t("owners.form.error"), form: f });
-    }
-    const details = [
-      f.typologie && `Type : ${f.typologie}`,
-      f.surface && `Surface : ${f.surface} m²`,
-      f.disponibilite && `Disponibilité : ${f.disponibilite}`,
-      f.adresse && `Adresse : ${f.adresse}`
-    ].filter(Boolean).join(" · ");
-    const message = [details, f.message].filter(Boolean).join("\n");
-    await q("INSERT INTO owner_leads (nom, email, phone, ville, message, source) VALUES ($1,$2,$3,$4,$5,'proprietaire')",
-      [f.nom, f.email, f.phone, f.ville, message]);
-    await notify(`MOVE — nouvelle candidature propriétaire : ${f.nom}`,
-      [`Nom : ${f.nom}`, `Email : ${f.email}`, f.phone && `Téléphone : ${f.phone}`, f.ville && `Ville : ${f.ville}`, message,
-       "", "Voir dans l'admin : /admin/proprietaires"]);
-    res.redirect("/confier-mon-bien?ok=1#candidater");
-  } catch (e) { next(e); }
-});
+// ── Confier mon bien : voir server/routes/owners.js ──
 
 // ── À propos ──
 router.get("/a-propos", (req, res) => res.render("pages/about", { title: res.locals.t("about.title") }));
@@ -117,7 +81,7 @@ const baseUrl = (req) => (process.env.CANONICAL_HOST ? `https://${process.env.CA
 router.get("/robots.txt", (req, res) => {
   res.type("text/plain").send([
     "User-agent: *",
-    "Disallow: /admin", "Disallow: /compte", "Disallow: /connexion", "Disallow: /inscription",
+    "Disallow: /admin", "Disallow: /compte", "Disallow: /espace-proprietaire", "Disallow: /proprietaires/inscription", "Disallow: /desinscription", "Disallow: /connexion", "Disallow: /inscription",
     "Disallow: /mot-de-passe-oublie", "Disallow: /invitation", "Disallow: /deposit", "Disallow: /ical", "Disallow: /stripe",
     "",
     `Sitemap: ${baseUrl(req)}/sitemap.xml`, ""
@@ -127,7 +91,7 @@ router.get("/robots.txt", (req, res) => {
 router.get("/sitemap.xml", async (req, res, next) => {
   try {
     const base = baseUrl(req);
-    const pages = ["/", "/logements", "/confier-mon-bien", "/a-propos", "/faq", "/contact", "/mentions-legales"];
+    const pages = ["/", "/logements", "/confier-mon-bien", "/confier-mon-bien/marseille", "/confier-mon-bien/paris", "/a-propos", "/faq", "/contact", "/mentions-legales", "/confidentialite"];
     const listings = await q("SELECT slug, updated_at FROM listings WHERE status = 'published' ORDER BY updated_at DESC");
     const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const urls = pages.map(p => `<url><loc>${esc(base + p)}</loc></url>`)

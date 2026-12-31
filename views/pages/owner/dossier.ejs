@@ -1,0 +1,39 @@
+<%- include("../../partials/head", { title, css: "/css/owners.css", noindex: true, slim: true }) %>
+<% const base = "/espace-proprietaire/" + f.id, d = f.data, fm = O.FORMULES[d.formule], fin = O.finRetractation(f.mandate_signed_on), frDate = (x) => new Date(x + "T12:00:00Z").toLocaleDateString("fr-FR", { dateStyle: "long" });
+   const flashs = { envoye: "Votre dossier est envoyé. Un email de confirmation vient de partir.", email: "Email renvoyé. Regardez aussi vos courriers indésirables.", cles: "C'est noté. Notre équipe vous écrit pour la suite.", retracte: "Votre rétractation est enregistrée. Un accusé de réception vous a été envoyé par email." };
+   const pos = O.TIMELINE.indexOf(f.status === "complement" ? "soumis" : f.status), signe = docs.find(x => x.kind === "mandat_signe"); %>
+<div class="ow"><section class="ow-page" data-file="<%= f.id %>">
+  <p><a href="/espace-proprietaire">Mes logements</a></p>
+  <h1><%= O.titreBien(f) %></h1>
+  <% if (flashs[flash]) { %><p class="ow-alert good" role="status"><%= flashs[flash] %></p><% } %>
+  <% if (pos >= 0) { %><ol class="ow-line"><% O.TIMELINE.forEach((s, i) => { %><li class="<%= i < pos ? "done" : i === pos ? "on" : "" %>" <%= i === pos ? "aria-current=step" : "" %>><%= s === "soumis" && f.status === "complement" ? O.STATUS.complement : O.STATUS[s] %></li><% }) %></ol>
+  <% } else { %><p><span class="ow-pill s-<%= f.status %>"><%= O.STATUS[f.status] %></span></p><% } %>
+
+  <div class="ow-next">
+  <% if (f.status === "brouillon") { %>
+    <h2><%= O.dpeEtat(d) === "bloque" ? "Votre logement est classé G" : O.dpeEtat(d) === "pause" ? "Votre dossier est en pause" : "Terminez votre inscription" %></h2>
+    <p><%= O.dpeEtat(d) === "bloque" ? "Un logement classé G ne peut pas être mis en location. Vérifiez si une attestation gratuite de l'ADEME améliore votre classe." : O.dpeEtat(d) === "pause" ? "Il manque votre DPE. Complétez-le dès que vous l'avez, le reste est sauvegardé." : "Il reste " + (blocages.length || "l'envoi") + (blocages.length ? " élément" + (blocages.length > 1 ? "s" : "") + " à compléter." : ".") %></p>
+    <a class="ow-btn dark" href="<%= base %>/etape/<%= blocages.length ? blocages[0].step : 5 %>">Reprendre</a>
+  <% } else if (f.status === "soumis") { %><h2>Nous étudions votre dossier</h2><p>Vous recevez une réponse par email sous <%= O.DELAI %>.<% if (manque.length) { %> Pour gagner du temps, vous pouvez déjà ajouter les documents manquants ci-dessous.<% } %></p>
+  <% } else if (f.status === "complement") { %><h2>Il nous manque un élément</h2><p class="pre"><%= f.message %></p><a class="ow-btn dark" href="<%= base %>/etape/3">Compléter mon dossier</a><p>Ensuite, renvoyez-le depuis la dernière étape.</p>
+  <% } else if (f.status === "valide") { %><h2><%= f.mandate_sent_at ? "Signez votre mandat" : "Nous préparons votre mandat" %></h2><p><%= f.mandate_sent_at ? "Il vous a été envoyé par email par Sinimo, notre outil de signature. Regardez aussi vos courriers indésirables." : "Votre logement est accepté. Vous recevrez votre mandat par email pour le signer en ligne." %></p><p><%= fm ? fm.mandat : "" %><%= f.mandate_number ? ", n° " + f.mandate_number : "" %></p>
+  <% } else if (["mandat_signe", "cles"].includes(f.status)) { %>
+    <% if (f.keys_choice.mode) { %><h2>Remise des clés : <%= O.CLES[f.keys_choice.mode] %></h2><p>Notre équipe vous écrit pour confirmer. Dès réception, nous contrôlons le logement.</p><details><summary>Changer de solution</summary><%- include("../../partials/owner-keys", { base, O, f }) %></details>
+    <% } else { %><h2>Comment nous remettre vos clés ?</h2><%- include("../../partials/owner-keys", { base, O, f }) %><% } %>
+  <% } else if (f.status === "controle") { %><h2>Nous contrôlons votre logement</h2><p>Notre équipe vérifie le logement et fait les photos. Vous n'avez rien à faire.</p>
+  <% } else if (f.status === "en_ligne") { %><h2>Votre logement est en ligne</h2><p>Nous vous écrivons à chaque étape importante. Vos comptes-rendus de gestion arrivent par email.</p>
+  <% } else if (f.status === "refuse") { %><h2>Votre dossier n'a pas été retenu</h2><p class="pre"><%= f.message %></p>
+  <% } else { %><h2>Votre mandat est annulé</h2><p>Votre rétractation a été enregistrée le <%= new Date(f.retracted_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" }) %>.</p><% } %>
+  </div>
+
+  <% if (!f.email_verified_at) { %><div class="ow-alert warn"><strong>Confirmez votre adresse email</strong><p>Un lien a été envoyé à <%= f.email %>.</p><form method="post" action="<%= base %>/renvoyer-email"><button class="ow-link">Renvoyer l'email</button></form></div><% } %>
+
+  <% if (f.mandate_signed_on) { %><h2>Mon mandat</h2><p><%= f.sinimo_type || (fm && fm.mandat) %> n° <%= f.mandate_number %></p><% if (signe) { %><p><a class="ow-btn line sm" href="<%= base %>/docs/<%= signe.id %>" target="_blank">Voir mon exemplaire signé</a></p><% } %>
+    <% if (O.peutSeRetracter(f)) { %><p>Vous pouvez changer d'avis jusqu'au <%= frDate(fin) %>, sans motif.</p><p><a class="ow-btn line sm" href="<%= base %>/renoncer">Renoncer au contrat ici</a></p><% } %><% } %>
+
+  <% if (f.status !== "brouillon" && !["refuse","retracte"].includes(f.status)) { %><h2>Mes documents</h2><%- include("../../partials/owner-docs", { list: O.docsFor(d), docs, base, edit: O.modifiable(f) }) %><% } %>
+  <h2>Besoin d'aide ?</h2><p>Écrivez-nous à <a href="mailto:<%= contactEmail || "contact@france-room.fr" %>?subject=Dossier%20<%= f.id %>"><%= contactEmail || "contact@france-room.fr" %></a> en indiquant le dossier n° <%= f.id %>.</p>
+  <% if (f.status === "brouillon" && !f.submitted_at) { %><details class="ow-small"><summary>Supprimer ce dossier</summary><p>Le dossier et ses documents seront effacés définitivement.</p><form method="post" action="<%= base %>/supprimer"><button class="ow-link red">Supprimer définitivement</button></form></details><% } %>
+</section></div>
+<script src="/js/owner-form.js" defer></script>
+<%- include("../../partials/foot") %>

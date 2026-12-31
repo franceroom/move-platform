@@ -135,3 +135,94 @@ ALTER TABLE listings ADD COLUMN IF NOT EXISTS disponible BOOLEAN NOT NULL DEFAUL
 ALTER TABLE listings ADD COLUMN IF NOT EXISTS code_postal TEXT NOT NULL DEFAULT '';
 -- Déc. 2026 : nom de rue PUBLIC (jamais le numéro ni le bâtiment ; l'adresse complète reste interne)
 ALTER TABLE listings ADD COLUMN IF NOT EXISTS rue TEXT NOT NULL DEFAULT '';
+
+-- ═══ Déc. 2026 : acquisition de propriétaires en autonomie ═══
+-- Les comptes déjà présents sont considérés comme vérifiés (valeur posée une seule fois, à l'ajout de la colonne).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ DEFAULT now();
+ALTER TABLE users ALTER COLUMN email_verified_at DROP DEFAULT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_owner BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS canal TEXT NOT NULL DEFAULT 'email';
+
+-- Liens de connexion / vérification d'email (usage unique ; seule l'empreinte du jeton est gardée).
+CREATE TABLE IF NOT EXISTS login_links (
+  id         BIGSERIAL PRIMARY KEY,
+  token_hash TEXT NOT NULL UNIQUE,
+  user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  next_path  TEXT NOT NULL DEFAULT '',
+  used_at    TIMESTAMPTZ,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS owner_files (
+  id              BIGSERIAL PRIMARY KEY,
+  user_id         BIGINT NOT NULL REFERENCES users(id),
+  status          TEXT NOT NULL DEFAULT 'brouillon',
+  status_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  data            JSONB NOT NULL DEFAULT '{}',   -- description du bien, formule, ménage
+  consents        JSONB NOT NULL DEFAULT '{}',   -- cases cochées au récapitulatif, horodatées
+  attribution     JSONB NOT NULL DEFAULT '{}',   -- utm_*, gclid, fbclid (identifiants publicitaires si consentement)
+  keys_choice     JSONB NOT NULL DEFAULT '{}',
+  message         TEXT NOT NULL DEFAULT '',      -- complément demandé ou motif de refus, montré au propriétaire
+  notes           TEXT NOT NULL DEFAULT '',      -- notes internes
+  start_now       BOOLEAN NOT NULL DEFAULT FALSE,
+  sinimo_type     TEXT NOT NULL DEFAULT '',
+  mandate_number  TEXT NOT NULL DEFAULT '',
+  mandate_sent_at TIMESTAMPTZ,
+  mandate_signed_on DATE,
+  retracted_at    TIMESTAMPTZ,
+  listing_id      BIGINT REFERENCES listings(id) ON DELETE SET NULL,
+  no_reminders    BOOLEAN NOT NULL DEFAULT FALSE,
+  submitted_at    TIMESTAMPTZ,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_owner_files_status ON owner_files (status, status_at);
+CREATE INDEX IF NOT EXISTS idx_owner_files_user ON owner_files (user_id);
+
+-- Pièces : contenu chiffré par l'application (AES-256-GCM), jamais servi sans contrôle d'accès.
+CREATE TABLE IF NOT EXISTS owner_docs (
+  id         BIGSERIAL PRIMARY KEY,
+  file_id    BIGINT NOT NULL REFERENCES owner_files(id) ON DELETE CASCADE,
+  kind       TEXT NOT NULL,
+  filename   TEXT NOT NULL DEFAULT '',
+  mime       TEXT NOT NULL,
+  size       INTEGER NOT NULL DEFAULT 0,
+  content    BYTEA NOT NULL,
+  review     TEXT NOT NULL DEFAULT 'pending',    -- pending / ok / ko
+  comment    TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_owner_docs_file ON owner_docs (file_id, kind);
+
+CREATE TABLE IF NOT EXISTS owner_events (
+  id         BIGSERIAL PRIMARY KEY,
+  file_id    BIGINT NOT NULL REFERENCES owner_files(id) ON DELETE CASCADE,
+  actor      TEXT NOT NULL DEFAULT 'système',
+  kind       TEXT NOT NULL,
+  detail     TEXT NOT NULL DEFAULT '',
+  track      TEXT NOT NULL DEFAULT '',           -- événement publicitaire à remonter
+  tracked_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_owner_events_file ON owner_events (file_id, created_at);
+
+CREATE TABLE IF NOT EXISTS owner_reminders (
+  id       BIGSERIAL PRIMARY KEY,
+  file_id  BIGINT NOT NULL REFERENCES owner_files(id) ON DELETE CASCADE,
+  kind     TEXT NOT NULL,
+  step     INTEGER NOT NULL,
+  cycle    TEXT NOT NULL DEFAULT '',
+  sent_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (file_id, kind, step, cycle)
+);
+
+-- Preuve des choix cookies : identifiant aléatoire, sans adresse IP.
+CREATE TABLE IF NOT EXISTS cookie_consents (
+  id         BIGSERIAL PRIMARY KEY,
+  visitor    TEXT NOT NULL,
+  audience   BOOLEAN NOT NULL,
+  publicite  BOOLEAN NOT NULL,
+  version    TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

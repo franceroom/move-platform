@@ -1,0 +1,100 @@
+<%- include("../../partials/head", { title, metaDescription, css: "/css/owners.css", slim: true }) %>
+<div class="ow">
+<section class="ow-hero">
+  <div class="ow-wrap ow-hero-grid">
+    <div>
+      <h1><%= v ? v.h1 : "Louez votre logement meublé au mois." %><% if (!v) { %><br>On s'occupe du reste.<% } %></h1>
+      <p class="ow-lead">Inscrivez votre bien en ligne, signez votre mandat et remettez vos clés comme vous voulez. Aucun rendez-vous obligatoire.</p>
+      <form class="ow-start" id="start" action="/proprietaires/inscription" method="get">
+        <label>Ville<input name="ville" list="villes" autocomplete="address-level2" value="<%= v ? v.nom : "" %>" placeholder="Marseille"></label><datalist id="villes"><option>Marseille</option><option>Paris</option><option>La Ciotat</option></datalist>
+        <label>Logement<select name="type"><option value="">Choisir</option><option>Studio</option><option>Appartement 1 chambre</option><option>Appartement 2 chambres</option><option>Appartement 3 chambres</option><option>Appartement 4 chambres et plus</option><option>Maison</option></select></label>
+        <button class="ow-btn dark">Inscrire mon bien</button>
+      </form>
+      <p class="ow-hint">Gratuit et sans engagement jusqu'à la signature du mandat. Réponse sous <%= O.DELAI %>.</p>
+    </div>
+    <div class="tag" role="img" aria-label="Honoraires : 15 % TTC des loyers encaissés">
+      <svg viewBox="0 0 330 420" preserveAspectRatio="none" aria-hidden="true"><path d="M165 62a27 27 0 1 1 0 54 27 27 0 1 1 0-54ZM126 28h78a40 40 0 0 1 28 12l84 86a40 40 0 0 1 12 28v238a28 28 0 0 1-28 28H30a28 28 0 0 1-28-28V154a40 40 0 0 1 12-28l84-86a40 40 0 0 1 28-12Z" fill="#fff" fill-rule="evenodd"/><path d="M165 92C120 60 112-40 165-46s46 104 6 134" fill="none" stroke="#231F20" stroke-width="8" stroke-linecap="round"/></svg>
+      <strong>15 %<small> TTC</small></strong>
+      <span>des loyers encaissés, charges comprises</span>
+      <em>Pas de loyer, pas d'honoraires de gestion</em>
+    </div>
+  </div>
+</section>
+
+<section class="ow-wrap ow-sec">
+  <h2>Comment ça marche</h2>
+  <ol class="ow-steps">
+    <li><h3>Vous inscrivez votre bien</h3><p>Adresse, photos, documents. Tout se fait depuis votre téléphone.</p></li>
+    <li><h3>Nous validons votre dossier</h3><p>Une personne de notre équipe l'étudie et vous répond sous <%= O.DELAI %>.</p></li>
+    <li><h3>Vous signez votre mandat</h3><p>Il arrive par email et se signe en ligne. Vous gardez 14 jours pour changer d'avis.</p></li>
+    <li><h3>Vous remettez vos clés</h3><p>Nous contrôlons le logement, faisons les photos et publions l'annonce sans vous.</p></li>
+  </ol>
+</section>
+
+<% if (biens.length >= 3) { %>
+<section class="ow-homes" aria-labelledby="homes"><div class="ow-wrap"><h2 id="homes">Des logements déjà confiés à France Room</h2></div>
+  <div class="ow-strip"><% for (const b of biens) { %><a href="/logement/<%= b.slug %>"><img src="/photo/<%= b.photo %>" alt="" loading="lazy" width="400" height="300"><span><%= b.titre %></span></a><% } %></div></section>
+<% } %>
+
+<section class="ow-band">
+  <div class="ow-wrap ow-sec ow-two">
+    <div>
+      <h2>Compris dans les 15 % TTC</h2>
+      <ul class="ow-check">
+        <li>La publication sur move.immo et auprès de notre réseau de partenaires et d'entreprises</li>
+        <li>Les visites, lorsqu'elles sont nécessaires</li>
+        <li>La vérification des dossiers des locataires</li>
+        <li>La remise des clés</li>
+        <li>La collecte des paiements</li>
+        <li>La gestion du dépôt de garantie, lorsque le contrat en prévoit un</li>
+        <li>L'organisation de la maintenance du logement</li>
+      </ul>
+    </div>
+    <div>
+      <h2>À prévoir en plus</h2>
+      <ul class="ow-dash">
+        <li>La préparation avant la première location : ménage initial et photos professionnelles</li>
+        <li>Les diagnostics obligatoires et le coût des réparations</li>
+        <li>Le ménage et le linge entre deux locations, si vous nous les confiez</li>
+        <li>L'assurance loyers impayés, en option</li>
+        <li>Les éventuelles commissions de diffusion</li>
+      </ul>
+      <p class="ow-note">Chaque montant vous est indiqué avant la signature. Nous ne promettons aucun revenu : il dépend de votre logement, de la saison et de la demande.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ow-wrap ow-sec">
+  <h2>Vous choisissez jusqu'où nous confier votre logement</h2>
+  <p class="ow-sub">Les honoraires sont les mêmes pour les trois formules.</p>
+  <div class="ow-forms">
+    <% for (const [k, m] of Object.entries(O.FORMULES)) { %>
+    <article class="<%= k === "gestion" ? "main" : "" %>">
+      <h3><%= m.titre %></h3>
+      <p><%= m.resume %></p>
+      <ul><% for (const p of m.points) { %><li><%= p %></li><% } %></ul>
+      <p class="ow-mandat"><%= m.mandat %></p>
+    </article>
+    <% } %>
+  </div>
+</section>
+
+<% if (v) { %>
+<section class="ow-wrap ow-sec ow-city"><h2><%= v.titre %></h2><p><%= v.texte %></p></section>
+<% } %>
+
+<section class="ow-wrap ow-sec ow-faq">
+  <h2>Vos questions</h2>
+  <div><% const faqs = v ? [v.faq].concat(items) : items; for (const [qq, a] of faqs) { %><details><summary><%= qq %></summary><p><%= a %></p></details><% } %>
+  <p class="ow-sub">Une autre question ? <a href="/contact">Écrivez-nous</a>, nous vous répondons par email.</p></div>
+</section>
+
+<section class="ow-wrap ow-sec ow-who"><h2>Qui s'occupe de votre logement ?</h2><p>MOVE est la marque de location au mois de France Room, agence de gestion locative créée en 2017 et présente à Marseille et à Paris. Nous sommes titulaires de la carte professionnelle de gestion immobilière, avec garantie financière et assurance de responsabilité civile professionnelle.</p><p>Vos locataires sont des salariés en mission, des personnes en mutation, des étudiants et des stagiaires. Ils restent 30 nuits au minimum.</p></section>
+
+<section class="ow-end"><div class="ow-wrap"><h2>Votre logement peut être inscrit aujourd'hui</h2><a class="ow-btn dark" href="/proprietaires/inscription">Inscrire mon bien</a>
+<p><% if (!v || v.nom !== "Marseille") { %><a href="/confier-mon-bien/marseille">Propriétaire à Marseille</a><% } %> <% if (!v || v.nom !== "Paris") { %><a href="/confier-mon-bien/paris">Propriétaire à Paris</a><% } %></p></div></section>
+<a class="ow-stick" href="/proprietaires/inscription" hidden>Inscrire mon bien</a>
+</div>
+<script src="/js/landing.js" defer></script>
+<script type="application/ld+json"><%- JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(([qq, a]) => ({ "@type": "Question", name: qq, acceptedAnswer: { "@type": "Answer", text: a } })) }).replace(/</g, "\\u003c") %></script>
+<%- include("../../partials/foot") %>

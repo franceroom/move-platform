@@ -1,0 +1,6 @@
+<%- include("../../partials/head", { title, css: "/css/owners.css", noindex: true, slim: true }) %>
+<div class="ow"><section class="ow-form"><h1>Renoncer au contrat</h1>
+<p>Vous allez annuler ce mandat :</p><dl class="ow-recap"><div><dt>Nom</dt><dd><%= f.first_name %> <%= f.last_name %></dd></div><div><dt>Mandat</dt><dd><%= f.sinimo_type %> n° <%= f.mandate_number %></dd></div><div><dt>Logement</dt><dd><%= f.data.adresse %>, <%= f.data.cp %> <%= f.data.ville %></dd></div><div><dt>Accusé de réception</dt><dd>Envoyé à <%= f.email %></dd></div></dl>
+<p>Vous n'avez pas à donner de motif.<% if (f.start_now) { %> Vous aviez demandé un démarrage immédiat : la part du service déjà réalisée peut vous être facturée.<% } %></p>
+<form method="post"><button class="ow-btn dark wide">Confirmer la rétractation</button></form><p><a href="/espace-proprietaire/<%= f.id %>">Garder mon mandat</a></p></section></div>
+<%- include("../../partials/foot") %>

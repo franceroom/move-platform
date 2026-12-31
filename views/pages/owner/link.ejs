@@ -1,0 +1,18 @@
+<%- include("../../partials/head", { title, css: "/css/owners.css", noindex: true, slim: true }) %>
+<div class="ow"><section class="ow-form">
+<% if (etat === "form") { %>
+  <h1>Recevoir un lien de connexion</h1><p class="ow-sub">Nous vous l'envoyons par email. Aucun mot de passe à retenir.</p>
+  <form method="post" action="/connexion/lien" class="ow-fields"><label>Email<input type="email" name="email" required autocomplete="email"></label><button class="ow-btn wide">M'envoyer le lien</button></form>
+<% } else if (etat === "envoye") { %>
+  <h1>Regardez vos emails</h1><p>Si un compte existe avec cette adresse, un lien de connexion vient de partir. Il est valable 1 heure.</p><p>Rien reçu ? Vérifiez vos courriers indésirables, puis <a href="/connexion/lien">demandez un nouveau lien</a>.</p>
+<% } else if (etat === "confirmer") { %>
+  <h1>Bienvenue sur MOVE</h1><p>Un dernier clic pour confirmer que c'est bien vous.</p><form method="post" action="/connexion/lien/<%= token %>"><button class="ow-btn wide">Continuer</button></form>
+<% } else if (etat === "expire") { %>
+  <h1>Ce lien n'est plus valable</h1><p>Il a expiré ou a déjà servi.</p><a class="ow-btn wide" href="/connexion/lien">Recevoir un nouveau lien</a>
+<% } else if (etat === "desinscrire") { %>
+  <h1>Arrêter les rappels</h1><p>Vous ne recevrez plus d'email pour terminer votre inscription. Les emails sur l'avancement d'un dossier envoyé continuent.</p><form method="post"><button class="ow-btn wide">Arrêter les rappels</button></form>
+<% } else { %>
+  <h1>Rappels arrêtés</h1><p>Vous ne recevrez plus de rappel pour cette inscription. Votre dossier reste disponible dans votre espace.</p><a href="/espace-proprietaire">Ouvrir mon espace</a>
+<% } %>
+</section></div>
+<%- include("../../partials/foot") %>

@@ -1,0 +1,7 @@
+<ul class="ow-docs"><% for (const x of list) { const mine = docs.filter(y => y.kind === x.kind); const ko = mine.find(y => y.review === "ko"); %>
+  <li data-up="<%= x.kind %>" class="<%= mine.length ? (ko ? "ko" : "has") : "" %>">
+    <div class="ow-doc-h"><div><strong><%= x.label %></strong> <em><%= x.requis ? (x.tard ? "peut suivre" : "obligatoire") : "si besoin" %></em><p><%= x.aide %></p></div>
+    <label class="ow-btn line sm"><input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple><span>Ajouter</span></label></div>
+    <ul data-list><% for (const y of mine) { %><li data-id="<%= y.id %>"><a href="<%= base %>/docs/<%= y.id %>" target="_blank"><%= y.filename || "Document" %></a><% if (y.review === "ok") { %><span class="ok">Accepté</span><% } %><% if (y.review === "ko") { %><span class="no">À refaire<%= y.comment ? " : " + y.comment : "" %></span><% } %><% if (edit || y.review === "ko") { %><button type="button" data-del="<%= y.id %>">Supprimer</button><% } %></li><% } %></ul>
+    <p class="ow-alert err" data-err hidden role="alert"></p>
+  </li><% } %></ul>

@@ -65,9 +65,12 @@ router.get("/auth/google/callback", async (req, res, next) => {
     if (!user) {
       const randomHash = "google-oauth:" + crypto.randomBytes(32).toString("hex"); // jamais un mot de passe valide pour bcrypt.compare
       const ins = await q(
-        "INSERT INTO users (email, password_hash, first_name, last_name, role, locale) VALUES ($1,$2,$3,$4,'tenant',$5) RETURNING *",
+        "INSERT INTO users (email, password_hash, first_name, last_name, role, locale, email_verified_at) VALUES ($1,$2,$3,$4,'tenant',$5,now()) RETURNING *",
         [email, randomHash, info.given_name || "", info.family_name || "", req.locale || "fr"]);
       user = ins[0];
+    } else if (!user.email_verified_at) {
+      // Compte ouvert sans preuve de l'adresse : le mot de passe choisi alors est annulé, Google fait foi.
+      await q("UPDATE users SET email_verified_at = now(), password_hash = $1 WHERE id = $2", ["google-oauth:" + crypto.randomBytes(32).toString("hex"), user.id]);
     }
     req.session.user = sessionUser(user);
     const nxt = req.session.oauthNext; req.session.oauthNext = null;

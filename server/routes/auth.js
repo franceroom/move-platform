@@ -4,13 +4,14 @@ const crypto = require("crypto");
 const router = express.Router();
 const { q } = require("../lib/db");
 const mailer = require("../lib/mailer");
+const limit = require("../lib/limit");
 
 // Durée de validité d'un lien « mot de passe » (heures).
 const RESET_HOURS = 48;
 
 // ── Rôles internes (collaborateurs) ──
-const STAFF_ROLES = ["gestionnaire", "menage"];
-const STAFF_ROLE_LABELS = { gestionnaire: "Gestionnaire locatif", menage: "Agent ménage" };
+const STAFF_ROLES = ["gestionnaire", "menage", "proprietaires"];
+const STAFF_ROLE_LABELS = { gestionnaire: "Gestionnaire locatif", menage: "Agent ménage", proprietaires: "Dossiers propriétaires" };
 
 function rolesOf(u) {
   return String((u && u.staff_roles) || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -22,10 +23,11 @@ function staffHome(u) {
   if (!u) return "/connexion";
   if (u.role === "admin" || rolesOf(u).includes("gestionnaire")) return "/admin";
   if (rolesOf(u).includes("menage")) return "/admin/planning";
-  return "/compte";
+  if (rolesOf(u).includes("proprietaires")) return "/admin/dossiers";
+  return u.is_owner ? "/espace-proprietaire" : "/compte";
 }
 function sessionUser(user) {
-  return { id: user.id, email: user.email, first_name: user.first_name, role: user.role, staff_roles: user.staff_roles || "" };
+  return { id: user.id, email: user.email, first_name: user.first_name, role: user.role, staff_roles: user.staff_roles || "", is_owner: Boolean(user.is_owner) };
 }
 
 function safeNext(n) { return n && /^\/[a-z0-9\/-]*$/i.test(n) ? n : null; }
@@ -38,11 +40,14 @@ router.get("/connexion", (req, res) => {
 router.post("/connexion", async (req, res, next) => {
   try {
     const email = (req.body.email || "").trim().toLowerCase();
+    // 10 essais par adresse et par quart d'heure.
+    if (!limit.allow("cx:" + email, 10, 15)) return res.status(429).render("pages/login", { title: res.locals.t("nav.login"), error: res.locals.t("login.tooMany"), next: safeNext(req.body.next) || "" });
     const rows = await q("SELECT * FROM users WHERE email = $1", [email]);
     const user = rows[0];
     if (!user || !(await bcrypt.compare(req.body.password || "", user.password_hash))) {
       return res.status(401).render("pages/login", { title: res.locals.t("nav.login"), error: res.locals.t("login.error"), next: safeNext(req.body.next) || "" });
     }
+    limit.reset("cx:" + email);
     req.session.user = sessionUser(user);
     res.redirect(safeNext(req.body.next) || staffHome(req.session.user));
   } catch (e) { next(e); }
@@ -112,7 +117,7 @@ router.post("/mot-de-passe-oublie", async (req, res, next) => {
   try {
     const email = (req.body.email || "").trim().toLowerCase();
     const user = (await q("SELECT id, email, first_name FROM users WHERE email = $1", [email]))[0];
-    if (user) {
+    if (user && limit.allow("reset:" + email, 4, 15)) {
       const link = await createResetLink(user.id);
       try {
         await mailer.send({
@@ -148,6 +153,7 @@ router.post("/nouveau-mot-de-passe/:token", async (req, res, next) => {
     if (pw !== pw2) return bad(res.locals.t("password.mismatch"));
     await setPassword(r.user_id, pw);
     await q("UPDATE password_resets SET used_at = $1 WHERE user_id = $2 AND used_at IS NULL", [new Date().toISOString(), r.user_id]);
+    await q("UPDATE users SET email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $1", [r.user_id]);
     const user = (await q("SELECT * FROM users WHERE id = $1", [r.user_id]))[0];
     req.session.user = sessionUser(user);
     res.redirect(staffHome(req.session.user));

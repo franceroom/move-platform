@@ -3,9 +3,11 @@ const path = require("path");
 const express = require("express");
 const cookieSession = require("cookie-session");
 const { i18nMiddleware } = require("./lib/i18n");
-const { hasRole } = require("./routes/auth");
+const { hasRole, sessionUser } = require("./routes/auth");
+const { q } = require("./lib/db");
 
 const app = express();
+app.disable("x-powered-by");
 app.set("trust proxy", 1); // Render est derrière un proxy : requis pour les cookies "secure"
 const PORT = process.env.PORT || 3000;
 
@@ -20,6 +22,11 @@ app.use((req, res, next) => {
   if (canon && req.hostname !== canon && req.path !== "/sante" && !req.path.startsWith("/stripe/") && !req.path.startsWith("/ical/") && !req.path.startsWith("/deposit/")) {
     return res.redirect(301, `https://${canon}${req.originalUrl}`);
   }
+  next();
+});
+app.use((req, res, next) => {
+  res.set({ "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin" });
+  if (process.env.NODE_ENV === "production") res.set("Strict-Transport-Security", "max-age=31536000");
   next();
 });
 app.use(express.static(path.join(__dirname, "..", "public")));
@@ -43,6 +50,16 @@ app.use((req, res, next) => {
   next();
 });
 
+// Droits relus en base à chaque page : un accès retiré à un collaborateur cesse immédiatement.
+app.use(async (req, res, next) => {
+  if (!req.session.user) return next();
+  try {
+    const u = (await q("SELECT id, email, first_name, role, staff_roles, is_owner FROM users WHERE id = $1", [req.session.user.id]))[0];
+    if (!u) req.session.user = null; else req.session.user = sessionUser(u);
+    next();
+  } catch (e) { next(e); }
+});
+
 app.use(i18nMiddleware);
 
 app.use((req, res, next) => {
@@ -53,7 +70,7 @@ app.use((req, res, next) => {
   res.locals.hasRole = (r) => hasRole(req.session.user, r);
   res.locals.googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
   res.locals.env = process.env.NODE_ENV || "development";
-  res.locals.gtmId = /^GTM-[A-Z0-9]+$/.test(process.env.GTM_ID || "") ? process.env.GTM_ID : "";
+  res.locals.gtmId = !req.path.startsWith("/admin") && /^GTM-[A-Z0-9]+$/.test(process.env.GTM_ID || "") ? process.env.GTM_ID : "";
   res.locals.contactEmail = process.env.PUBLIC_CONTACT_EMAIL || "";
   res.locals.canonicalUrl = (process.env.CANONICAL_HOST ? `https://${process.env.CANONICAL_HOST}` : `${req.protocol}://${req.get("host")}`) + req.path;
   const VILLE_LABELS = { "paris": "Paris", "marseille": "Marseille", "la-ciotat": "La Ciotat", "saint-cyr-sur-mer": "Saint-Cyr-sur-Mer", "montpellier": "Montpellier" };
@@ -64,11 +81,13 @@ app.use((req, res, next) => {
 app.get("/sante", (req, res) => res.json({ ok: true, service: "move-platform", env: process.env.NODE_ENV || "dev" }));
 
 const { router: authRouter } = require("./routes/auth");
+app.use("/", require("./routes/owners").router);
 app.use("/", require("./routes/pages"));
 app.use("/", require("./routes/logements"));
 app.use("/", authRouter);
 app.use("/", require("./routes/demandes").router);
 app.use("/", require("./routes/google").router);
+app.use("/admin/dossiers", require("./routes/ownersAdmin"));
 app.use("/admin", require("./routes/admin"));
 app.use("/ical", require("./routes/ical").router);
 app.use("/deposit", require("./routes/deposit").router);
@@ -80,4 +99,5 @@ app.use((err, req, res, next) => {
   res.status(500).send("Erreur interne");
 });
 
+require("./lib/reminders").start();
 app.listen(PORT, () => console.log(`[move] démarré sur :${PORT}`));

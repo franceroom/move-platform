@@ -1,0 +1,92 @@
+<%- include("../../partials/head", { title, css: "/css/owners.css", noindex: true, slim: true }) %>
+<% const noms = ["Le bien", "Les photos", "Les documents", "La formule", "L'envoi"]; const base = "/espace-proprietaire/" + f.id;
+   const sel = (k, v) => d[k] === v ? "selected" : ""; const chk = (k, v) => d[k] === v ? "checked" : "";
+   const photos = docs.filter(x => x.kind === "photo"); %>
+<div class="ow"><section class="ow-page" data-file="<%= f.id %>">
+  <nav class="ow-prog" aria-label="Étapes"><% noms.forEach((x, i) => { %><a href="<%= base %>/etape/<%= i + 1 %>" class="<%= i + 1 === n ? "on" : i + 1 < n ? "done" : "" %>" <%= i + 1 === n ? 'aria-current=step' : "" %>><i><%= i + 1 %></i><span><%= x %></span></a><% }) %></nav>
+  <% if (f.message && f.status === "complement") { %><div class="ow-alert warn"><strong>Notre équipe vous demande :</strong><p class="pre"><%= f.message %></p></div><% } %>
+  <% if (err) { %><p class="ow-alert err" role="alert"><%= err %></p><% } %>
+  <p class="ow-saved" id="saved" role="status" aria-live="polite"></p>
+
+<% if (n === 1) { %>
+  <h1>Parlez-nous de votre logement</h1>
+  <form method="post" action="<%= base %>/etape/1" class="ow-fields" data-auto novalidate>
+    <label>Adresse <span>Elle ne sera jamais affichée en entier sur le site.</span><input name="adresse" autocomplete="street-address" value="<%= d.adresse || "" %>" placeholder="12 rue de la République"></label>
+    <label>Complément <span>Facultatif : bâtiment, appartement.</span><input name="complement" value="<%= d.complement || "" %>"></label>
+    <div class="ow-row"><label>Code postal<input name="cp" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="<%= d.cp || "" %>"></label><label>Ville<input name="ville" autocomplete="address-level2" value="<%= d.ville || "" %>"></label></div>
+    <div class="ow-row"><label>Type de logement<select name="type"><option value="">Choisir</option><% for (const o of ["Studio","Appartement 1 chambre","Appartement 2 chambres","Appartement 3 chambres","Appartement 4 chambres et plus","Maison","Autre"]) { %><option <%= sel("type", o) %>><%= o %></option><% } %></select></label>
+    <label>Surface en m²<input name="surface" inputmode="decimal" value="<%= d.surface || "" %>"></label></div>
+    <div class="ow-row"><label>Étage<input name="etage" value="<%= d.etage || "" %>" placeholder="3e avec ascenseur"></label>
+    <label>Meublé ?<select name="meuble"><option value="">Choisir</option><option value="oui" <%= sel("meuble","oui") %>>Oui, prêt à louer</option><option value="partiel" <%= sel("meuble","partiel") %>>En partie</option><option value="non" <%= sel("meuble","non") %>>Non</option></select></label></div>
+    <fieldset><legend>Équipements</legend><input type="hidden" name="_equip" value="1"><div class="ow-chips"><% for (const e of O.EQUIPEMENTS) { %><label><input type="checkbox" name="equipements" value="<%= e %>" <%= (d.equipements || []).includes(e) ? "checked" : "" %>><span><%= e %></span></label><% } %></div></fieldset>
+    <fieldset><legend>À qui appartient le logement ?</legend><div class="ow-chips"><% for (const [k, l] of [["seul","À moi seul"],["couple","À mon couple"],["indivision","À plusieurs, en indivision"],["societe","À une société ou SCI"]]) { %><label><input type="radio" name="proprietaire" value="<%= k %>" <%= chk("proprietaire", k) %>><span><%= l %></span></label><% } %></div></fieldset>
+    <label data-if="proprietaire=societe">Nom de la société<input name="societe" value="<%= d.societe || "" %>"></label>
+    <fieldset id="dpe"><legend>Classe énergie de votre DPE</legend>
+      <div class="ow-chips dpe"><% for (const k of ["A","B","C","D","E","F","G"]) { %><label class="dpe-<%= k %>"><input type="radio" name="dpe" value="<%= k %>" <%= chk("dpe", k) %>><span><%= k %></span></label><% } %><label><input type="radio" name="dpe" value="aucun" <%= chk("dpe","aucun") %>><span>Je n'ai pas de DPE</span></label></div>
+      <div class="ow-alert err" data-if="dpe=G"><strong>Un logement classé G ne peut pas être mis en location.</strong><p>Nous ne pouvons donc pas recevoir ce dossier pour le moment. Deux solutions :</p><ul><li><strong>Vérifiez votre classe.</strong> Le calcul a changé pour le chauffage électrique. Avec le numéro de votre DPE, l'observatoire de l'ADEME délivre gratuitement une attestation si votre étiquette s'améliore : <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1615" target="_blank" rel="noopener">la démarche sur service-public.gouv.fr</a>. Vous pourrez alors indiquer la nouvelle classe ici.</li><li><strong>Faites des travaux</strong>, puis un nouveau DPE. Votre dossier reste enregistré pendant 90 jours.</li></ul></div>
+      <div class="ow-alert warn" data-if="dpe=F"><strong>Classe F : location possible jusqu'au 31 décembre 2027.</strong><p>À partir du 1er janvier 2028, un logement classé F ne pourra plus être mis en location. Vous pouvez continuer votre inscription.</p></div>
+      <div class="ow-alert warn" data-if="dpe=aucun"><strong>Votre dossier sera mis en pause jusqu'à l'obtention du DPE.</strong><p>Il est obligatoire pour louer. Un diagnostiqueur certifié se déplace chez vous, puis vous remet un rapport valable 10 ans. <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F16096" target="_blank" rel="noopener">Trouver un diagnostiqueur sur service-public.gouv.fr</a>. Continuez à remplir votre dossier : tout est sauvegardé.</p></div>
+    </fieldset>
+    <div class="ow-row"><label>Loyer souhaité par mois, en euros <span>Charges comprises. Nous en reparlerons ensemble.</span><input name="loyer" inputmode="numeric" value="<%= d.loyer || "" %>"></label>
+    <label>Disponible à partir du <span>Facultatif</span><input type="date" name="disponible" value="<%= d.disponible || "" %>"></label></div>
+    <label>Autre chose à nous dire ? <span>Facultatif</span><textarea name="infos" rows="3"><%= d.infos || "" %></textarea></label>
+    <div class="ow-actions"><button class="ow-btn">Continuer</button></div>
+  </form>
+
+<% } else if (n === 2) { %>
+  <h1>Montrez-nous le logement</h1>
+  <p class="ow-sub">Des photos prises avec votre téléphone suffisent. Elles servent à étudier votre dossier, nous referons celles de l'annonce.</p>
+  <div class="ow-up" data-up="photo" data-max="<%= PHOTOS_MAX %>">
+    <label class="ow-drop"><input type="file" accept="image/jpeg,image/png,image/webp" multiple><strong>Ajouter des photos</strong><span><%= PHOTOS_MAX %> maximum. Une par pièce, plus la salle d'eau et la vue.</span></label>
+    <ul class="ow-photos" data-list><% for (const p of photos) { %><li data-id="<%= p.id %>"><img src="<%= base %>/docs/<%= p.id %>" alt="Photo du logement" loading="lazy"><button type="button" data-del="<%= p.id %>">Supprimer</button></li><% } %></ul>
+    <p class="ow-alert err" data-err hidden role="alert"></p>
+  </div>
+  <form method="post" action="<%= base %>/etape/2" class="ow-fields" data-auto>
+    <details class="ow-video" <%= d.video ? "open" : "" %>><summary>Ajouter une courte vidéo (facultatif)</summary>
+      <ol><li>Ouvrez la porte d'entrée et commencez à filmer, téléphone à l'horizontale.</li><li>Passez lentement dans chaque pièce, sans oublier la salle d'eau.</li><li>Montrez la cuisine, le compteur électrique et la vue. Une à deux minutes suffisent.</li></ol>
+      <label>Lien de la vidéo <span>Déposez-la sur Google Drive, iCloud, WeTransfer ou YouTube en « non répertorié », puis collez le lien ici.</span><input type="url" name="video" value="<%= d.video || "" %>" placeholder="https://"></label></details>
+    <div class="ow-actions"><a href="<%= base %>/etape/1">Retour</a><button class="ow-btn">Continuer</button></div>
+  </form>
+
+<% } else if (n === 3) { %>
+  <h1>Vos documents</h1>
+  <p class="ow-sub">PDF ou photo nette. Ils sont chiffrés et visibles uniquement par vous et par les personnes de notre équipe qui étudient votre dossier.</p>
+  <% if (O.dpeEtat(d) === "pause") { %><p class="ow-alert warn">Dossier en pause : vous pourrez l'envoyer dès que vous aurez votre DPE. Modifiez alors la classe à l'étape 1.</p><% } %>
+  <%- include("../../partials/owner-docs", { list: O.docsFor(d), docs, base, edit: true }) %>
+  <form method="post" action="<%= base %>/etape/3"><div class="ow-actions"><a href="<%= base %>/etape/2">Retour</a><button class="ow-btn">Continuer</button></div></form>
+
+<% } else if (n === 4) { %>
+  <h1>Que souhaitez-vous nous confier ?</h1>
+  <p class="ow-sub"><%= O.HONORAIRES %> % TTC des loyers encaissés, quelle que soit la formule.</p>
+  <form method="post" action="<%= base %>/etape/4" class="ow-fields" data-auto>
+    <fieldset class="ow-choice"><legend class="sr">Formule</legend><% for (const [k, m] of Object.entries(O.FORMULES)) { %><label><input type="radio" name="formule" value="<%= k %>" <%= chk("formule", k) %> required><span><strong><%= m.titre %></strong><%= m.resume %><ul><% for (const p of m.points) { %><li><%= p %></li><% } %></ul><small><%= m.mandat %>. <%= m.note %></small></span></label><% } %></fieldset>
+    <fieldset class="ow-choice two"><legend>Le ménage et le linge entre deux locations</legend>
+      <label><input type="radio" name="menage" value="moi" <%= chk("menage","moi") %> required><span><strong>Je m'en occupe</strong>Vous préparez le logement avant chaque arrivée.</span></label>
+      <label><input type="radio" name="menage" value="move" <%= chk("menage","move") %>><span><strong>Je vous le confie</strong>Nous organisons le ménage et le linge. Le tarif vous est indiqué avant la signature du mandat.</span></label></fieldset>
+    <div class="ow-actions"><a href="<%= base %>/etape/3">Retour</a><button class="ow-btn">Continuer</button></div>
+  </form>
+
+<% } else { const fm = O.FORMULES[d.formule]; %>
+  <h1>Vérifiez et envoyez</h1>
+  <dl class="ow-recap">
+    <div><dt>Logement</dt><dd><%= [d.type, d.surface && d.surface + " m²"].filter(Boolean).join(", ") || "À compléter" %><br><%= [d.adresse, d.complement].filter(Boolean).join(", ") %><br><%= [d.cp, d.ville].filter(Boolean).join(" ") %></dd><a href="<%= base %>/etape/1">Modifier</a></div>
+    <div><dt>DPE</dt><dd><%= d.dpe === "aucun" ? "Pas encore de DPE" : d.dpe ? "Classe " + d.dpe : "À compléter" %></dd><a href="<%= base %>/etape/1#dpe">Modifier</a></div>
+    <div><dt>Loyer souhaité</dt><dd><%= d.loyer ? d.loyer + " € par mois" : "Non indiqué" %></dd><a href="<%= base %>/etape/1">Modifier</a></div>
+    <div><dt>Photos</dt><dd><%= photos.length || "Aucune" %></dd><a href="<%= base %>/etape/2">Modifier</a></div>
+    <div><dt>Documents</dt><dd><%= docs.filter(x => x.kind !== "photo").length || "Aucun" %></dd><a href="<%= base %>/etape/3">Modifier</a></div>
+    <div><dt>Formule</dt><dd><%= fm ? fm.titre : "À choisir" %><% if (fm) { %><br><small><%= fm.mandat %>, <%= O.HONORAIRES %> % TTC</small><% } %></dd><a href="<%= base %>/etape/4">Modifier</a></div>
+    <div><dt>Ménage et linge</dt><dd><%= d.menage === "moi" ? "Je m'en occupe" : d.menage === "move" ? "Confié à MOVE" : "À choisir" %></dd><a href="<%= base %>/etape/4">Modifier</a></div>
+  </dl>
+  <% if (blocages.length) { %><div class="ow-alert warn"><strong>Encore un petit effort</strong><ul><% for (const b of blocages) { %><li><a href="<%= base %>/etape/<%= b.step %>"><%= b.txt %></a></li><% } %></ul></div><% } %>
+  <% if (!f.email_verified_at) { %><div class="ow-alert warn"><strong>Confirmez votre adresse email</strong><p>Cliquez sur le lien envoyé à <%= f.email %>, puis revenez ici.</p><form method="post" action="<%= base %>/renvoyer-email"><button class="ow-link">Renvoyer l'email</button></form></div><% } %>
+  <form method="post" action="<%= base %>/envoyer" class="ow-fields">
+    <label class="ow-tick"><input type="checkbox" name="exact" value="1" required><span>Mes informations sont exactes et j'ai le droit de mettre ce logement en location.</span></label>
+    <label class="ow-tick"><input type="checkbox" name="donnees" value="1" required><span>J'ai lu <a href="/confidentialite" target="_blank">comment mes données sont utilisées</a>.</span></label>
+    <label class="ow-tick"><input type="checkbox" name="demarrage" value="1"><span><strong>Facultatif.</strong> Je demande que France Room commence dès la signature du mandat, sans attendre la fin du délai de 14 jours. Je garde mon droit de changer d'avis pendant ce délai. Si je l'exerce, je paierai la part du service déjà réalisée.</span></label>
+    <p class="ow-small">Envoyer votre dossier ne vous engage pas. L'engagement commence à la signature du mandat.</p>
+    <div class="ow-actions"><a href="<%= base %>/etape/4">Retour</a><button class="ow-btn" <%= blocages.length || !f.email_verified_at ? "disabled" : "" %>>Envoyer mon dossier</button></div>
+  </form>
+<% } %>
+</section></div>
+<script src="/js/owner-form.js" defer></script>
+<%- include("../../partials/foot") %>

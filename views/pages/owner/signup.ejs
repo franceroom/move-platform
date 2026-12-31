@@ -1,0 +1,21 @@
+<%- include("../../partials/head", { title, css: "/css/owners.css", noindex: true, slim: true }) %>
+<div class="ow"><section class="ow-form">
+  <h1>Inscrire mon bien</h1>
+  <p class="ow-sub">Créez votre espace. Vous pourrez vous arrêter et reprendre quand vous voulez.</p>
+  <% if (error) { %><p class="ow-alert err" role="alert"><%= error %></p><% } %>
+  <% if (googleEnabled) { %><a class="ow-btn line wide" href="/auth/google?next=/espace-proprietaire/nouveau">Continuer avec Google</a><p class="ow-or">ou avec votre email</p><% } %>
+  <form method="post" action="/proprietaires/inscription" class="ow-fields">
+    <div class="ow-row"><label>Prénom<input name="first_name" required autocomplete="given-name" value="<%= form.first_name || "" %>"></label>
+    <label>Nom<input name="last_name" required autocomplete="family-name" value="<%= form.last_name || "" %>"></label></div>
+    <label>Email<input type="email" name="email" required autocomplete="email" value="<%= form.email || "" %>"></label>
+    <label>Mot de passe <span>Facultatif : sans mot de passe, vous vous connecterez avec un lien reçu par email.</span><input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+    <fieldset><legend>Comment préférez-vous être contacté ?</legend>
+      <div class="ow-chips"><% for (const [k, l] of [["email", "Email"], ["whatsapp", "WhatsApp"], ["sms", "SMS"]]) { %><label><input type="radio" name="canal" value="<%= k %>" <%= (form.canal || "email") === k ? "checked" : "" %>><span><%= l %></span></label><% } %></div></fieldset>
+    <label>Téléphone <span>Facultatif, sauf si vous choisissez WhatsApp ou SMS.</span><input type="tel" name="phone" autocomplete="tel" value="<%= form.phone || "" %>"></label>
+    <label class="hp" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="ow-btn wide">Créer mon espace</button>
+    <p class="ow-small">Nous utilisons ces informations pour étudier votre dossier et vous répondre. Des rappels par email peuvent vous aider à le terminer, vous pouvez les arrêter à tout moment. <a href="/confidentialite">Vos données et vos droits</a></p>
+  </form>
+  <p>Déjà un compte ? <a href="/connexion?next=/espace-proprietaire">Me connecter</a></p>
+</section></div>
+<%- include("../../partials/foot") %>
