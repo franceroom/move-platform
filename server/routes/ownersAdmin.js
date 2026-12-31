@@ -34,8 +34,8 @@ router.get("/export.csv", async (req, res, next) => {
 // Import « conversions hors connexion » de Google Ads : relie le mandat signé au clic d'origine.
 router.get("/conversions-google.csv", async (req, res, next) => {
   try {
-    const rows = await q("SELECT e.track, e.created_at, f.attribution->>'gclid' AS gclid FROM owner_events e JOIN owner_files f ON f.id = e.file_id WHERE e.track IN ('dossier_valide','mandat_signe') AND COALESCE(f.attribution->>'gclid','') <> '' ORDER BY e.id");
-    const out = ["Parameters:TimeZone=Europe/Paris", "Google Click ID,Conversion Name,Conversion Time"].concat(rows.map(r => [r.gclid, r.track === "mandat_signe" ? "Mandat signé" : "Dossier validé", new Date(r.created_at).toLocaleString("sv-SE", { timeZone: "Europe/Paris" })].join(",")));
+    const rows = await q("SELECT e.track, e.created_at, f.attribution->>'gclid' AS gclid FROM owner_events e JOIN owner_files f ON f.id = e.file_id WHERE e.track = 'mandat_signe' AND COALESCE(f.attribution->>'gclid','') <> '' ORDER BY e.id");
+    const out = ["Parameters:TimeZone=Europe/Paris", "Google Click ID,Conversion Name,Conversion Time"].concat(rows.map(r => [r.gclid, "Mandat signé", new Date(r.created_at).toLocaleString("sv-SE", { timeZone: "Europe/Paris" })].join(",")));
     res.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=conversions-google-ads.csv" }).send(out.join("\n"));
   } catch (e) { next(e); }
 });
