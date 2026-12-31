@@ -70,7 +70,16 @@ app.use((req, res, next) => {
   res.locals.hasRole = (r) => hasRole(req.session.user, r);
   res.locals.googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
   res.locals.env = process.env.NODE_ENV || "development";
-  res.locals.gtmId = !req.path.startsWith("/admin") && /^GTM-[A-Z0-9]+$/.test(process.env.GTM_ID || "") ? process.env.GTM_ID : "";
+  // Aucune mesure dans l'administration ni sur les pages dont l'adresse contient un jeton de connexion.
+  const jeton = /^\/(connexion\/lien|nouveau-mot-de-passe|invitation)\//.test(req.path);
+  if (jeton) res.set("Referrer-Policy", "strict-origin");
+  const mesure = !jeton && !req.path.startsWith("/admin");
+  const env = (k, d, re) => { const v = process.env[k] === undefined ? d : process.env[k]; return mesure && re.test(v) ? v : ""; };
+  res.locals.gtmId = env("GTM_ID", "", /^GTM-[A-Z0-9]+$/);
+  res.locals.suivi = JSON.stringify({
+    ga4: env("GA4_ID", "G-KMXL0HYF2K", /^G-[A-Z0-9]+$/), ads: env("GOOGLE_ADS_ID", "AW-786636334", /^AW-\d+$/),
+    meta: env("META_PIXEL_ID", "1849452401818388", /^\d+$/), labels: { dossier_envoye: env("ADS_LABEL_DOSSIER", "", /^[\w-]+$/) }
+  });
   res.locals.contactEmail = process.env.PUBLIC_CONTACT_EMAIL || "";
   res.locals.canonicalUrl = (process.env.CANONICAL_HOST ? `https://${process.env.CANONICAL_HOST}` : `${req.protocol}://${req.get("host")}`) + req.path;
   const VILLE_LABELS = { "paris": "Paris", "marseille": "Marseille", "la-ciotat": "La Ciotat", "saint-cyr-sur-mer": "Saint-Cyr-sur-Mer", "montpellier": "Montpellier" };

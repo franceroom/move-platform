@@ -8,10 +8,37 @@
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" });
+  function add(src) { var s = document.createElement("script"); s.async = true; s.src = src; document.head.appendChild(s); }
+  function etapes() { var m = document.querySelector('meta[name="track"]'); return m ? m.content.split(",").filter(Boolean) : []; }
+  // Balises de France Room : GA4 avec l'accord « audience », Google Ads et Meta avec l'accord « publicité ».
+  // Les adresses envoyées ne gardent que les paramètres de campagne.
+  function direct(c) {
+    var k = {}; try { k = JSON.parse(document.querySelector('meta[name="suivi"]').content); } catch (e) {}
+    var ga = c.a && k.ga4, ads = c.p && k.ads, ev = etapes(), keep = new URLSearchParams();
+    new URLSearchParams(location.search).forEach(function (x, n) { if (/^(utm_\w+|gclid|gbraid|wbraid|fbclid)$/.test(n)) keep.set(n, x); });
+    var url = location.origin + location.pathname + (String(keep) ? "?" + keep : "");
+    if (ga || ads) {
+      gtag("js", new Date());
+      if (ga) gtag("config", ga, { page_location: url, allow_google_signals: !!c.p, allow_ad_personalization_signals: !!c.p });
+      if (ads) gtag("config", ads, { page_location: url });
+      ev.forEach(function (n) {
+        if (ga) gtag("event", "move_" + n, { send_to: ga });
+        if (ads && k.labels && k.labels[n]) gtag("event", "conversion", { send_to: ads + "/" + k.labels[n] });
+      });
+      add("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ga || ads));
+    }
+    if (c.p && k.meta) {
+      if (!window.fbq) { var f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); }; window._fbq = f; f.push = f; f.loaded = true; f.version = "2.0"; f.queue = []; add("https://connect.facebook.net/fr_FR/fbevents.js"); }
+      window.fbq("set", "autoConfig", false, k.meta); window.fbq("init", k.meta); window.fbq("track", "PageView");
+      var std = { compte_cree: "CompleteRegistration", dossier_envoye: "Lead" };
+      ev.forEach(function (n) { if (std[n]) window.fbq("track", std[n]); else window.fbq("trackCustom", "move_" + n); });
+    }
+  }
   function apply(c) {
     var p = c.p ? "granted" : "denied";
     gtag("consent", "update", { ad_storage: p, ad_user_data: p, ad_personalization: p, analytics_storage: c.a ? "granted" : "denied" });
     if (!(c.a || c.p) || loaded) return; loaded = true;
+    direct(c);
     window.dataLayer.push({ consent_audience: c.a, consent_publicite: c.p });
     var ev = document.querySelector('meta[name="track"]');
     if (ev) ev.content.split(",").forEach(function (n) { if (n) window.dataLayer.push({ event: "move_" + n, etape: n }); });
